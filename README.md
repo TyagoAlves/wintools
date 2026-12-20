@@ -1,0 +1,151 @@
+<div align="center">
+
+# 🪟 WinTools
+
+### As ferramentas do Windows que você já usa, no seu Linux — com um clique.
+
+[![Linux](https://img.shields.io/badge/Linux-🐧-2f6f9f?style=for-the-badge)](https://kernel.org)
+[![GTK3](https://img.shields.io/badge/GTK-3-4d7cd6?style=for-the-badge)](https://gtk.org)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=for-the-badge)](https://python.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+
+**Ditado por voz • Extrair texto da tela • Histórico da área de transferência**
+
+</div>
+
+---
+
+## ✨ O que é
+
+Um instalador/configurador **gráfico** que transforma três memórias musculares do Windows em atalhos reais no Linux:
+
+| Atalho | No Windows | Aqui no Linux |
+|---|---|---|
+| **Win + H** | Ditado | Fala → texto digitado no campo ativo (`nerd-dictation` + VOSK offline) |
+| **Win + Shift + S** | Recortar e anotar | Seleciona área → OCR → texto copiado (`Tesseract` PT + EN) |
+| **Win + V** | Histórico da área de transferência | Histórico pesquisável e editável (`CopyQ`) |
+
+Tudo **offline** no ditado: o áudio não sai do seu computador.
+
+---
+
+## 📸 Tela do programa
+
+### Painel — verifique, instale e repare
+
+![Painel do WinTools com status dos componentes](screenshots/01-painel.png)
+
+### Como usar
+
+![Aba Como usar do WinTools](screenshots/02-como-usar.png)
+
+### Sobre
+
+![Aba Sobre do WinTools](screenshots/03-sobre.png)
+
+---
+
+## 🚀 Começando
+
+```bash
+git clone https://github.com/SEU-USUARIO/wintools.git
+cd wintools
+python3 wintools.py
+```
+
+Ou, sem clonar: baixe `wintools.zip`, descompacte e rode:
+
+```bash
+./abrir-wintools.sh
+```
+
+Se o GTK3 não estiver instalado:
+
+```bash
+# Ubuntu / Debian / Zorin / Mint
+sudo apt install python3-gi gir1.2-gtk-3.0
+
+# Fedora
+sudo dnf install python3-gobject gtk3
+
+# Arch / CachyOS / Manjaro
+sudo pacman -S python-gobject gtk3
+```
+
+> Na primeira instalação aparece a janela de senha do sistema (polkit). Se você cancelar,
+> o app abre um terminal para digitar a senha — é só rodar **Instalar / Reparar** de novo depois.
+
+---
+
+## 🐧 Distros suportadas
+
+| Gerenciador | Distros |
+|---|---|
+| `apt` | Ubuntu, Debian, Zorin OS, Linux Mint, Pop!_OS |
+| `dnf` | Fedora, Nobara, RHEL/Rocky/Alma |
+| `pacman` | Arch, CachyOS, Manjaro, EndeavourOS |
+| `zypper` | openSUSE |
+
+O app detecta automaticamente a distro, o ambiente desktop (GNOME, KDE, XFCE…) e
+se a sessão é Wayland ou X11, e escolhe os pacotes e o método de digitação corretos.
+
+---
+
+## 🧰 O que a interface faz
+
+- ✅ **Verificar** — tabela com cada componente e seu estado
+- 🛠️ **Instalar / Reparar** — só instala o que falta; reescreve scripts e atalhos
+- 🎤 **Testar microfone (5s)** — reconhece fala sem digitar em lugar nenhum
+- ⏹️ **Parar** — cancela a tarefa em andamento
+- 📜 **Log ao vivo** — saída de cada comando, para diagnosticar
+- 🔁 Compatibilidade com `ydotool` antigo e novo
+- 🗂️ Cria lançador **WinTools** no menu de aplicativos
+
+Modo terminal (sem interface):
+
+```bash
+python3 wintools.py --check     # status de cada item
+python3 wintools.py --install   # instala/repara
+python3 wintools.py --tab=2     # abre já na aba "Como usar"
+```
+
+---
+
+## 📁 Arquivos criados no seu usuário
+
+| Caminho | Para que serve |
+|---|---|
+| `~/.local/bin/dictation-toggle` | Alterna o ditado (Win+H) |
+| `~/.local/bin/ocr-area` | Seleção + OCR (Win+Shift+S) |
+| `~/.local/share/wintools/` | nerd-dictation, venv/VOSK e modelo PT-BR |
+| `~/.config/systemd/user/ydotoold.service` | Digitação via uinput no Wayland |
+| `~/.config/autostart/wintools-copyq.desktop` | CopyQ no login |
+
+---
+
+## ❓ Perguntas frequentes
+
+**O texto doditado não aparece.**
+Clique dentro de um campo de texto antes de apertar Win+H. O texto é digitado onde o cursor está.
+Veja `~/.cache/wintools-dictation.log`.
+
+**Win+V não abre o histórico.**
+O servidor do CopyQ precisa estar ativo. O botão **Instalar / Reparar** inicia e configura a autoinicialização.
+
+**Um atalho não respondeu.**
+Após configurar atalhos via `gsettings`, faça logoff/login uma vez.
+Em KDE/XFCE, defina os atalhos nas configurações do ambiente (botão na aba "Como usar").
+
+**Win+Shift+S tira print ou extrai texto?**
+Extrai texto da área selecionada. Para print normal, a tecla **Print** continua funcionando.
+
+**O reconhecimento é perfeito?**
+Não — é um modelo offline "small", feito para ditar rápido e corrigir depois, como o Win+H.
+
+---
+
+<div align="center">
+
+Feito para quem só quer que **funcione**. 🐧
+
+</div>

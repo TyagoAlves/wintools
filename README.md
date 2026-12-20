@@ -20,12 +20,13 @@
 
 ## ✨ O que é
 
-Um instalador/configurador **gráfico** que transforma três memórias musculares do Windows em atalhos reais no Linux:
+Um instalador/configurador **gráfico** que transforma memórias musculares do Windows em atalhos reais no Linux:
 
 | Atalho | No Windows | Aqui no Linux |
 |---|---|---|
 | **Win + H** | Ditado | Fala → texto digitado no campo ativo (`nerd-dictation` + VOSK offline) |
-| **Win + Shift + S** | Recortar e anotar | Seleciona área → OCR → texto copiado (`Tesseract` PT + EN) |
+| **Win + Shift + S** | Recortar e anotar | Print/recorte da tela, como no Windows (`Print` continua funcionando) |
+| **Win + Shift + T** | — (atalho extra) | Seleciona área → OCR → texto copiado (`Tesseract` PT + EN) |
 | **Win + V** | Histórico da área de transferência | Histórico pesquisável e editável (`CopyQ`) |
 
 Tudo **offline** no ditado: o áudio não sai do seu computador.
@@ -153,7 +154,7 @@ Após configurar atalhos via `gsettings`, faça logoff/login uma vez.
 Em KDE/XFCE, defina os atalhos nas configurações do ambiente (botão na aba "Como usar").
 
 **Win+Shift+S tira print ou extrai texto?**
-Extrai texto da área selecionada. Para print normal, a tecla **Print** continua funcionando.
+Faz print/recorte da tela, como no Windows. Para **extrair texto**, use **Win+Shift+T**: selecione a área e o OCR copia o texto para a área de transferência.
 
 **O reconhecimento é perfeito?**
 Não — é um modelo offline "small", feito para ditar rápido e corrigir depois, como o Win+H.

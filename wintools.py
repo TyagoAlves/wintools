@@ -159,7 +159,7 @@ PACKAGES: dict[str, dict[str, list[str]]] = {
 
 FEATURES = {
     "dictation": "Ditado (Win+H)",
-    "ocr": "OCR da tela (Win+Shift+S)",
+    "ocr": "OCR da tela (Win+Shift+T)",
     "clipboard": "Histórico (Win+V)",
 }
 

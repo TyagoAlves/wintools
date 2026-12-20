@@ -9,7 +9,7 @@
 <script>
   (function () {
     try {
-      var saved = localStorage.getItem("wintools-theme");
+      var saved = localStorage.getItem("tyagoalves-theme") || localStorage.getItem("wintools-theme");
       var theme = (saved === "light" || saved === "dark") ? saved : "dark";
       document.documentElement.setAttribute("data-theme", theme);
     } catch (e) {
@@ -109,14 +109,14 @@
   .topbar{
     background:var(--topbar-bg);
     color:var(--topbar-text);
-    font-size:.85rem;
+    font-size:.84rem;
     border-bottom:1px solid var(--line);
     backdrop-filter:blur(12px);
     -webkit-backdrop-filter:blur(12px);
   }
-  .topbar .wrap{display:flex;align-items:center;gap:16px;padding-top:8px;padding-bottom:8px}
+  .topbar .wrap{display:flex;align-items:center;gap:16px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
   .topbar .tag{color:#fff;font-weight:600}
-  .topbar nav{margin-left:auto;display:flex;gap:16px}
+  .topbar nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
   .topbar a{color:var(--topbar-text);text-decoration:none}
   .topbar a:hover{color:#fff}
 
@@ -137,7 +137,8 @@
   }
   header.site .wrap{display:flex;align-items:center;gap:18px;padding-top:13px;padding-bottom:13px}
   .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-  .logo .word{font-size:1.55rem;font-weight:900;letter-spacing:-.03em}
+  .logo .avatar-mini{width:36px;height:36px;border-radius:50%;border:2px solid var(--blue);object-fit:cover;display:block}
+  .logo .word{font-size:1.45rem;font-weight:900;letter-spacing:-.03em}
   .logo .word b{color:var(--blue);font-weight:900}
   .logo .tagline{display:block;font-size:.72rem;font-weight:500;color:var(--mut);letter-spacing:0}
   nav.main{margin-left:auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -290,25 +291,27 @@
 
 <div class="topbar">
   <div class="wrap">
-    <span class="tag">O jeito Windows de ver o Linux</span>
+    <span class="tag">Blog, Linux e Projetos Open Source · Inspirado no Diolinux</span>
     <nav>
+      <a href="https://tyagoalves.github.io/">Início</a>
       <a href="https://github.com/TyagoAlves/wintools">GitHub</a>
       <a href="https://github.com/TyagoAlves/wintools/releases/tag/v1.0.0">Release v1.0.0</a>
-      <a href="https://github.com/TyagoAlves/wintools/issues">Issues</a>
+      <a href="https://www.linkedin.com/in/tyago-alves-de-souza-26ba83180">LinkedIn</a>
     </nav>
   </div>
 </div>
 
 <header class="site" id="site-header">
   <div class="wrap">
-    <a class="logo" href="#">
-      <span style="font-size:1.9rem">🪟</span>
+    <a class="logo" href="https://tyagoalves.github.io/">
+      <img class="avatar-mini" src="https://avatars.githubusercontent.com/u/111445741?v=4" alt="Foto de perfil de Tyago Alves">
       <span>
-        <span class="word">Win<b>Tools</b></span>
-        <span class="tagline">ferramentas do Windows no Linux</span>
+        <span class="word">Tyago<b>Alves</b></span>
+        <span class="tagline">projetos, Linux e tecnologia</span>
       </span>
     </a>
     <nav class="main">
+      <a href="https://tyagoalves.github.io/">Início</a>
       <a href="#recursos">Recursos</a>
       <a href="#telas">Telas</a>
       <a href="#tutorial">Tutorial</a>
@@ -327,7 +330,7 @@
 </header>
 
 <div class="wrap">
-  <div class="crumbs"><a href="#">Início</a> / <a href="#recursos">Aplicativos</a> / WinTools</div>
+  <div class="crumbs"><a href="https://tyagoalves.github.io/">Início</a> / <a href="https://tyagoalves.github.io/#projetos">Projetos</a> / WinTools</div>
 
   <div class="hero-grid">
     <article>
@@ -535,6 +538,7 @@ wintools --install  <span class="cmt"># instala/repara tudo</span></code></pre>
       </div>
       <div>
         <h4>Navegação</h4>
+        <a href="https://tyagoalves.github.io/">Portal principal</a>
         <a href="#recursos">Recursos</a>
         <a href="#telas">Telas</a>
         <a href="#tutorial">Tutorial</a>
@@ -588,7 +592,10 @@ wintools --install  <span class="cmt"># instala/repara tudo</span></code></pre>
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       applyUI(next);
-      try { localStorage.setItem("wintools-theme", next); } catch (e) {}
+      try {
+        localStorage.setItem("tyagoalves-theme", next);
+        localStorage.setItem("wintools-theme", next);
+      } catch (e) {}
     });
 
     function onScroll() {

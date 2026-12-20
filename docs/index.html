@@ -295,6 +295,9 @@
   ol.steps{margin:0;padding-left:20px}
   ol.steps li{margin-bottom:10px;font-size:.94rem}
   ol.steps b{color:var(--ink)}
+  .shortcut-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .shortcut-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;font-size:.9rem;color:var(--sub)}
+  .shortcut-list .keys{display:inline-flex;align-items:center;gap:3px;min-width:145px;flex-shrink:0}
   code{
     font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
     background:var(--code-inline-bg);
@@ -336,6 +339,9 @@
   .dl-row code{display:block;margin-top:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.83rem;word-break:break-all;color:var(--ink)}
   .dl-row code.inline-cmd{display:inline;margin-top:0;border:none;background:none;padding:0}
 
+  details.clean-fold{border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-bottom:12px;background:var(--surface)}
+  details.clean-fold summary{cursor:pointer;font-weight:700;color:var(--ink);padding:4px 0;font-size:.97rem}
+  details.clean-fold .fold-body{margin-top:14px}
   details{border:1px solid var(--line);border-radius:var(--radius);padding:13px 16px;margin-bottom:10px;background:var(--surface)}
   details summary{cursor:pointer;font-weight:700;color:var(--ink);padding:4px 0;font-size:.95rem}
   details p{color:var(--sub);margin:8px 0 2px;font-size:.92rem}
@@ -435,18 +441,18 @@
     pre{padding:14px;font-size:.82rem}
   }
 </style>
-<link rel="stylesheet" href="https://tyagoalves.github.io/style/style.css?v=2">
+<link rel="stylesheet" href="https://tyagoalves.github.io/style/style.css?v=3">
 </head>
 <body>
 
 <div id="site-navbar"></div>
 
 <div class="wrap">
-  <div class="crumbs"><a href="https://tyagoalves.github.io/">Início</a><span>/</span><a href="https://tyagoalves.github.io/#projetos">Projetos</a><span>/</span><span>WinTools</span></div>
+  <div class="crumbs"><a href="https://tyagoalves.github.io/">Início</a><span>/</span><a href="https://tyagoalves.github.io/projetos/">Projetos</a><span>/</span><span>WinTools</span></div>
 
   <div class="project-grid">
     <article class="article-body">
-      <div class="back-row"><a class="back-link" href="https://tyagoalves.github.io/#projetos">← Todos os projetos</a></div>
+      <div class="back-row"><a class="back-link" href="https://tyagoalves.github.io/projetos/">← Todos os projetos</a></div>
       <a class="cat-chip" href="#recursos">Aplicativos · Linux</a>
       <h1>WinTools: Win+H, Win+Shift+S, Win+Shift+T e Win+V no Linux</h1>
       <p class="lead">Um instalador gráfico que traz para o Linux os atalhos que você já usa no Windows — ditar por voz offline, recortar a tela, extrair texto de imagens e consultar o histórico do Ctrl+C.</p>
@@ -460,10 +466,6 @@
         <img src="screenshots/01-painel.png" alt="Painel do WinTools com a tabela de status de cada componente">
         <figcaption>Painel do WinTools: verifique cada componente, instale ou repare tudo com um clique. Na máquina de teste (GNOME), os 17 itens ficam OK.</figcaption>
       </figure>
-
-      <div class="hero-actions">
-        <a class="btn blue" href="#baixar">⬇ Baixar instalador</a>
-      </div>
 
       <div class="toc-pills" aria-label="Seções do WinTools">
         <a href="#recursos">Recursos</a>
@@ -546,7 +548,14 @@
             <li><b>Instale o pacote</b> com o comando indicado e abra o app <b>WinTools</b> pelo menu.</li>
             <li>Marque o que deseja instalar ou reparar e clique em <b>Instalar / Reparar</b> — digite sua senha quando o sistema pedir.</li>
             <li>Clique em <b>Verificar</b> até todos os itens ficarem <b style="color:var(--green)">OK</b>. Opcional: <b>Testar microfone (5s)</b>.</li>
-            <li>Pronto: use <kbd>Win</kbd>+<kbd>H</kbd>, <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> e <kbd>Win</kbd>+<kbd>V</kbd>.</li>
+            <li><b>Pronto!</b> Use os atalhos no dia a dia:
+              <ul class="shortcut-list">
+                <li><span class="keys"><kbd>Win</kbd>+<kbd>H</kbd></span><span>Ditado por voz offline</span></li>
+                <li><span class="keys"><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></span><span>Print / recorte da tela</span></li>
+                <li><span class="keys"><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></span><span>Extrair texto da tela (OCR)</span></li>
+                <li><span class="keys"><kbd>Win</kbd>+<kbd>V</kbd></span><span>Histórico da área de transferência</span></li>
+              </ul>
+            </li>
           </ol>
           <div>
             <pre><code><span class="cmt"># instalado via pacote (.deb, .rpm, pacman, .apk):</span>
@@ -565,38 +574,43 @@ wintools --install
         <div class="sec-head"><h2>Baixar<span class="dot">.</span></h2><a href="https://github.com/TyagoAlves/wintools/releases/tag/v1.0.0">Release v1.0.0 →</a></div>
         <p class="sec-sub">Escolha o pacote da sua distro. Depois, abra o WinTools e clique em <b>Instalar / Reparar</b>.</p>
 
-        <div class="callout"><b>Nota sobre o OCR multi-monitor no X11:</b> a correção de seleção OCR em múltiplos monitores e cópia via <code>xclip</code> já está no branch <code>master</code> do repositório. Enquanto o próximo pacote não é publicado na aba Releases, você pode rodá-la com <code>git clone https://github.com/TyagoAlves/wintools.git</code> e <code>./abrir-wintools.sh</code>.</div>
+        <details class="clean-fold" id="download-options">
+          <summary>Clique aqui para ver as opções de download (.deb, .rpm, pacman, .apk e .zip)</summary>
+          <div class="fold-body">
+            <div class="callout" style="margin-top:0"><b>Nota sobre o OCR multi-monitor no X11:</b> a correção de seleção OCR em múltiplos monitores e cópia via <code>xclip</code> já está no branch <code>master</code> do repositório. Enquanto o próximo pacote não é publicado na aba Releases, você pode rodá-la com <code>git clone https://github.com/TyagoAlves/wintools.git</code> e <code>./abrir-wintools.sh</code>.</div>
 
-        <div class="dl-row">
-          <div class="fmt deb">.deb</div>
-          <div class="info"><b>Ubuntu, Debian, Zorin OS, Mint, Pop!_OS</b><span>wintools_1.0.0_all.deb</span>
-          <code>sudo apt install ./wintools_1.0.0_all.deb</code></div>
-          <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools_1.0.0_all.deb">⬇ Baixar .deb</a>
-        </div>
-        <div class="dl-row">
-          <div class="fmt rpm">.rpm</div>
-          <div class="info"><b>Fedora, Nobara, RHEL/Rocky</b><span>wintools-1.0.0-1.noarch.rpm</span>
-          <code>sudo dnf install ./wintools-1.0.0-1.noarch.rpm</code></div>
-          <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-1.noarch.rpm">⬇ Baixar .rpm</a>
-        </div>
-        <div class="dl-row">
-          <div class="fmt pkg">pacman</div>
-          <div class="info"><b>Arch, CachyOS, Manjaro, EndeavourOS</b><span>wintools-1.0.0-1-any.pkg.tar.zst</span>
-          <code>sudo pacman -U ./wintools-1.0.0-1-any.pkg.tar.zst</code></div>
-          <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-1-any.pkg.tar.zst">⬇ Baixar pacman</a>
-        </div>
-        <div class="dl-row">
-          <div class="fmt apk">.apk</div>
-          <div class="info"><b>Alpine Linux</b><span>wintools-1.0.0-r0.apk (não assinado)</span>
-          <code>apk add --allow-untrusted ./wintools-1.0.0-r0.apk</code></div>
-          <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-r0.apk">⬇ Baixar .apk</a>
-        </div>
-        <div class="dl-row">
-          <div class="fmt zip">.zip</div>
-          <div class="info"><b>Qualquer outra distro (código-fonte)</b><span>wintools.zip — descompacte e rode <code class="inline-cmd">./abrir-wintools.sh</code></span></div>
-          <a class="btn ghost small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools.zip">⬇ Baixar .zip</a>
-        </div>
-        <p class="note-muted">Prefere gerar os pacotes localmente? A pasta <code>packaging/</code> traz <code>PKGBUILD</code> (Arch), <code>APKBUILD</code> (Alpine), <code>wintools.spec</code> (Fedora) e o script <code>build-packages.py</code>.</p>
+            <div class="dl-row">
+              <div class="fmt deb">.deb</div>
+              <div class="info"><b>Ubuntu, Debian, Zorin OS, Mint, Pop!_OS</b><span>wintools_1.0.0_all.deb</span>
+              <code>sudo apt install ./wintools_1.0.0_all.deb</code></div>
+              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools_1.0.0_all.deb">⬇ Baixar .deb</a>
+            </div>
+            <div class="dl-row">
+              <div class="fmt rpm">.rpm</div>
+              <div class="info"><b>Fedora, Nobara, RHEL/Rocky</b><span>wintools-1.0.0-1.noarch.rpm</span>
+              <code>sudo dnf install ./wintools-1.0.0-1.noarch.rpm</code></div>
+              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-1.noarch.rpm">⬇ Baixar .rpm</a>
+            </div>
+            <div class="dl-row">
+              <div class="fmt pkg">pacman</div>
+              <div class="info"><b>Arch, CachyOS, Manjaro, EndeavourOS</b><span>wintools-1.0.0-1-any.pkg.tar.zst</span>
+              <code>sudo pacman -U ./wintools-1.0.0-1-any.pkg.tar.zst</code></div>
+              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-1-any.pkg.tar.zst">⬇ Baixar pacman</a>
+            </div>
+            <div class="dl-row">
+              <div class="fmt apk">.apk</div>
+              <div class="info"><b>Alpine Linux</b><span>wintools-1.0.0-r0.apk (não assinado)</span>
+              <code>apk add --allow-untrusted ./wintools-1.0.0-r0.apk</code></div>
+              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-r0.apk">⬇ Baixar .apk</a>
+            </div>
+            <div class="dl-row">
+              <div class="fmt zip">.zip</div>
+              <div class="info"><b>Qualquer outra distro (código-fonte)</b><span>wintools.zip — descompacte e rode <code class="inline-cmd">./abrir-wintools.sh</code></span></div>
+              <a class="btn ghost small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools.zip">⬇ Baixar .zip</a>
+            </div>
+            <p class="note-muted">Prefere gerar os pacotes localmente? A pasta <code>packaging/</code> traz <code>PKGBUILD</code> (Arch), <code>APKBUILD</code> (Alpine), <code>wintools.spec</code> (Fedora) e o script <code>build-packages.py</code>.</p>
+          </div>
+        </details>
       </section>
 
       <section id="faq">
@@ -655,7 +669,7 @@ wintools --install
         <a class="related-link" href="https://tyagoalves.github.io/projetos/opencode-lite/"><b>OpenCode Lite</b><span>Inteligência Artificial</span></a>
         <a class="related-link" href="https://tyagoalves.github.io/projetos/anonimizador-local-presidio-js/"><b>Anonimizador Local</b><span>Privacidade · Offline</span></a>
         <a class="related-link" href="https://tyagoalves.github.io/projetos/opendesign-rust/"><b>OpenDesign</b><span>Design · Desktop</span></a>
-        <a class="related-link" href="https://tyagoalves.github.io/#projetos"><b>Ver todos os projetos →</b><span>Catálogo completo no portal</span></a>
+        <a class="related-link" href="https://tyagoalves.github.io/projetos/"><b>Ver todos os projetos →</b><span>Catálogo completo no portal</span></a>
       </div>
     </aside>
   </div>
@@ -675,6 +689,6 @@ wintools --install
 
 <div id="site-footer"></div>
 
-<script src="https://tyagoalves.github.io/style/layout.js?v=2" data-active="projetos"></script>
+<script src="https://tyagoalves.github.io/style/layout.js?v=3" data-active="projetos"></script>
 </body>
 </html>

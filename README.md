@@ -11,6 +11,9 @@
 
 **Ditado por voz • Extrair texto da tela • Histórico da área de transferência**
 
+🌐 **Site:** [tyagoalves.github.io/wintools](https://tyagoalves.github.io/wintools) ·
+⬇ **Downloads:** [Release v1.0.0](https://github.com/TyagoAlves/wintools/releases/tag/v1.0.0)
+
 </div>
 
 ---
@@ -76,6 +79,19 @@ sudo pacman -S python-gobject gtk3
 > o app abre um terminal para digitar a senha — é só rodar **Instalar / Reparar** de novo depois.
 
 ---
+
+## ⬇ Instaláveis (Release v1.0.0)
+
+| Distro | Arquivo | Instalar |
+|---|---|---|
+| Ubuntu/Debian/Zorin/Mint | `wintools_1.0.0_all.deb` | `sudo apt install ./wintools_1.0.0_all.deb` |
+| Fedora/Nobara | `wintools-1.0.0-1.noarch.rpm` | `sudo dnf install ./wintools-1.0.0-1.noarch.rpm` |
+| Arch/CachyOS/Manjaro | `wintools-1.0.0-1-any.pkg.tar.zst` | `sudo pacman -U ./wintools-1.0.0-1-any.pkg.tar.zst` |
+| Alpine | `wintools-1.0.0-r0.apk` | `apk add --allow-untrusted ./wintools-1.0.0-r0.apk` |
+
+Downloads na [Release v1.0.0](https://github.com/TyagoAlves/wintools/releases/tag/v1.0.0) e receitas de build
+(`PKGBUILD`, `APKBUILD`, spec) na pasta [`packaging/`](packaging). Depois de instalar o pacote,
+abra o app **WinTools** no menu e clique em **Instalar / Reparar**.
 
 ## 🐧 Distros suportadas
 

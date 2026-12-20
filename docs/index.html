@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WinTools — ferramentas do Windows no seu Linux</title>
+<meta name="description" content="Win+H (ditado), Win+Shift+S (extrair texto da tela) e Win+V (histórico da área de transferência) no Linux. Instaladores .deb, .rpm, pacman e .apk.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪟</text></svg>">
+<style>
+  :root{
+    --bg:#0b1220; --panel:#111a2e; --panel2:#16233c; --line:#22345c;
+    --txt:#e8eefc; --mut:#9fb0d0; --acc:#4d9de0; --acc2:#7c5cff; --ok:#2ecc71;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--bg);color:var(--txt);line-height:1.6}
+  a{color:var(--acc)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;z-index:10;background:rgba(11,18,32,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;align-items:center;gap:16px;padding-top:12px;padding-bottom:12px}
+  .logo{font-weight:800;font-size:1.15rem;color:var(--txt);text-decoration:none}
+  nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+  nav a{color:var(--mut);text-decoration:none;font-size:.95rem}
+  nav a:hover{color:var(--txt)}
+  .hero{text-align:center;padding:72px 20px 56px;background:radial-gradient(900px 420px at 50% -10%,#274b8f 0%,var(--bg) 65%)}
+  .hero h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:0 0 10px;letter-spacing:-.02em}
+  .hero p.lead{color:var(--mut);font-size:1.2rem;max-width:640px;margin:0 auto 26px}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+  .badges img{height:24px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;padding:13px 24px;border-radius:999px;text-decoration:none;font-weight:700;border:1px solid transparent}
+  .btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+  .btn.primary:hover{filter:brightness(1.15)}
+  .btn.ghost{border-color:var(--line);color:var(--txt);background:var(--panel)}
+  .btn.ghost:hover{border-color:var(--acc)}
+  section{padding:44px 0}
+  h2{font-size:1.8rem;margin:0 0 8px}
+  .sub{color:var(--mut);margin:0 0 28px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .card h3{margin:6px 0 8px;font-size:1.15rem}
+  .card p{color:var(--mut);margin:0}
+  .icon{font-size:1.9rem}
+  kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;border-radius:8px;padding:2px 10px;font-family:inherit;font-weight:700;font-size:.92em;color:var(--txt)}
+  .shot{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:0}
+  .shot img{width:100%;display:block}
+  .shot figcaption{padding:12px 16px;color:var(--mut);font-size:.92rem}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  th{background:var(--panel2)}
+  td.fmt{font-weight:800;white-space:nowrap}
+  code{background:#0a101d;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:.88em;word-break:break-all}
+  pre{background:#0a101d;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:8px 0 0}
+  pre code{background:none;border:none;padding:0}
+  .dl{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:.9rem}
+  .dl:hover{border-color:var(--acc);color:#fff}
+  .steps{counter-reset:step}
+  .steps li{margin-bottom:12px;color:var(--mut)}
+  .steps b{color:var(--txt)}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700}
+  details p{color:var(--mut)}
+  footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mut);text-align:center;font-size:.92rem}
+  .ok{color:var(--ok);font-weight:700}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#">🪟 WinTools</a>
+    <nav>
+      <a href="#telas">Telas</a>
+      <a href="#baixar">Baixar</a>
+      <a href="#como-usar">Como usar</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/TyagoAlves/wintools">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="badges">
+      <img alt="Linux" src="https://img.shields.io/badge/Linux-🐧-2f6f9f?style=flat-square">
+      <img alt="GTK3" src="https://img.shields.io/badge/GTK-3-4d7cd6?style=flat-square">
+      <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square">
+      <img alt="Licença MIT" src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square">
+    </div>
+    <h1>As ferramentas do Windows,<br>no seu Linux — com um clique.</h1>
+    <p class="lead">Ditado por voz, extrair texto da tela e histórico da área de transferência.
+      Um instalador gráfico para <b>Ubuntu/Zorin</b>, <b>Fedora</b>, <b>Arch/CachyOS</b> e <b>Alpine</b>.</p>
+    <div class="cta">
+      <a class="btn primary" href="#baixar">⬇ Baixar instalável</a>
+      <a class="btn ghost" href="https://github.com/TyagoAlves/wintools">Ver código no GitHub</a>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>✨ O que ele faz</h2>
+    <p class="sub">Três memórias musculares do Windows que viram atalhos reais no Linux:</p>
+    <div class="grid">
+      <div class="card">
+        <div class="icon">🎤</div>
+        <h3><kbd>Win</kbd> + <kbd>H</kbd> — Ditado</h3>
+        <p>Fale e o texto é <b>digitado no campo ativo</b>, como no Windows.
+           Reconhecimento offline (VOSK PT-BR): o áudio não sai do seu computador.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🔤</div>
+        <h3><kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> — Extrair texto</h3>
+        <p>Selecione uma área da tela e o texto é reconhecido (Tesseract PT+EN)
+           e copiado para a área de transferência: cole com <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🗂️</div>
+        <h3><kbd>Win</kbd> + <kbd>V</kbd> — Histórico</h3>
+        <p>Histórico pesquisável da área de transferência (CopyQ):
+           clique num item antigo para recolocá-lo e colar onde quiser.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="telas">
+  <div class="wrap">
+    <h2>📸 Telas do programa</h2>
+    <p class="sub">Verifique cada componente, instale/repare com um clique e acompanhe o log ao vivo.</p>
+    <figure class="shot">
+      <img src="screenshots/01-painel.png" alt="Painel do WinTools com a tabela de status dos componentes">
+      <figcaption><b>Painel</b> — status de cada item (tudo <span class="ok">OK</span> aqui), botões Verificar, Instalar/Reparar e Testar microfone.</figcaption>
+    </figure>
+    <div class="grid" style="margin-top:18px">
+      <figure class="shot">
+        <img src="screenshots/02-como-usar.png" alt="Aba Como usar do WinTools">
+        <figcaption><b>Como usar</b> — passo a passo dos três atalhos, dentro do próprio app.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/03-sobre.png" alt="Aba Sobre do WinTools">
+        <figcaption><b>Sobre</b> — distros suportadas e componentes utilizados.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="baixar">
+  <div class="wrap">
+    <h2>⬇ Baixar e instalar</h2>
+    <p class="sub">Escolha o instalável da sua distro (Release v1.0.0). Depois é só abrir o <b>WinTools</b> e clicar em <b>Instalar / Reparar</b>.</p>
+    <table>
+      <tr><th>Sua distro</th><th>Arquivo</th><th>Instalar</th><th></th></tr>
+      <tr>
+        <td>Ubuntu, Debian, Zorin, Mint, Pop!_OS</td>
+        <td class="fmt">.deb</td>
+        <td><code>sudo apt install ./wintools_1.0.0_all.deb</code></td>
+        <td><a class="dl" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools_1.0.0_all.deb">⬇ .deb</a></td>
+      </tr>
+      <tr>
+        <td>Fedora, Nobara, RHEL/Rocky</td>
+        <td class="fmt">.rpm</td>
+        <td><code>sudo dnf install ./wintools-1.0.0-1.noarch.rpm</code></td>
+        <td><a class="dl" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-1.noarch.rpm">⬇ .rpm</a></td>
+      </tr>
+      <tr>
+        <td>Arch, CachyOS, Manjaro, EndeavourOS</td>
+        <td class="fmt">.pkg.tar.zst</td>
+        <td><code>sudo pacman -U ./wintools-1.0.0-1-any.pkg.tar.zst</code></td>
+        <td><a class="dl" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-1-any.pkg.tar.zst">⬇ pacman</a></td>
+      </tr>
+      <tr>
+        <td>Alpine Linux</td>
+        <td class="fmt">.apk</td>
+        <td><code>apk add --allow-untrusted ./wintools-1.0.0-r0.apk</code></td>
+        <td><a class="dl" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-r0.apk">⬇ .apk</a></td>
+      </tr>
+      <tr>
+        <td>Qualquer outra distro (código-fonte)</td>
+        <td class="fmt">.zip</td>
+        <td><code>python3 wintools.py</code></td>
+        <td><a class="dl" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools.zip">⬇ .zip</a></td>
+      </tr>
+    </table>
+    <p style="color:var(--mut);margin-top:14px">Prefere compilar? Na pasta <code>packaging/</code> do repositório há o
+      <code>PKGBUILD</code> (Arch), <code>APKBUILD</code> (Alpine) e <code>wintools.spec</code> (Fedora), além do script
+      <code>build-packages.py</code> que gera os quatro instaláveis.</p>
+  </div>
+</section>
+
+<section id="como-usar">
+  <div class="wrap">
+    <h2>🚀 Como usar</h2>
+    <p class="sub">Depois de instalar o pacote, abra o WinTools pelo menu de aplicativos:</p>
+    <ol class="steps">
+      <li><b>Marque</b> o que quer instalar/reparar (os três já vêm marcados).</li>
+      <li>Clique em <b>Instalar / Reparar</b> e confirme a senha do sistema quando pedida.</li>
+      <li>Clique em <b>Verificar</b> até todos os itens ficarem <span class="ok">OK</span>.</li>
+      <li>Opcional: <b>Testar microfone (5s)</b> para conferir o reconhecimento sem digitar.</li>
+      <li>Use os atalhos: <kbd>Win</kbd>+<kbd>H</kbd> dita, <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> extrai texto, <kbd>Win</kbd>+<kbd>V</kbd> abre o histórico.</li>
+    </ol>
+    <p style="color:var(--mut)">Sem interface também funciona:</p>
+    <pre><code>wintools --check    # status de cada componente
+wintools --install  # instala/repara pelo terminal</code></pre>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>❓ Perguntas frequentes</h2>
+    <p class="sub">Problemas comuns e como resolver:</p>
+    <details>
+      <summary>O texto do ditado não aparece no campo</summary>
+      <p>Clique dentro de um campo de texto <b>antes</b> de apertar <kbd>Win</kbd>+<kbd>H</kbd> — o texto é digitado onde o cursor está.
+      Veja o log em <code>~/.cache/wintools-dictation.log</code>.</p>
+    </details>
+    <details>
+      <summary><kbd>Win</kbd>+<kbd>V</kbd> não abre o histórico</summary>
+      <p>O servidor do CopyQ precisa estar ativo. O botão <b>Instalar / Reparar</b> inicia o servidor e configura a autoinicialização no login.</p>
+    </details>
+    <details>
+      <summary>Um atalho não respondeu logo após instalar</summary>
+      <p>Faça logoff/login uma vez após a primeira configuração de atalhos. Em KDE/XFCE, defina os atalhos nas configurações do ambiente (há um botão para isso na aba “Como usar”).</p>
+    </details>
+    <details>
+      <summary><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> tira print ou extrai texto?</summary>
+      <p>Extrai <b>texto</b> da área selecionada (OCR). Para print normal, a tecla <kbd>Print</kbd> continua funcionando no GNOME.</p>
+    </details>
+    <details>
+      <summary>O reconhecimento de voz é perfeito?</summary>
+      <p>Não — é um modelo offline “small”, feito para ditar rápido e corrigir depois, como o Win+H do Windows. Ponto positivo: nada sai do seu computador.</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>🪟 <b>WinTools</b> — feito para quem só quer que funcione. 🐧<br>
+    <a href="https://github.com/TyagoAlves/wintools">github.com/TyagoAlves/wintools</a> · Licença MIT</p>
+  </div>
+</footer>
+
+</body>
+</html>

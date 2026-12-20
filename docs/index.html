@@ -133,6 +133,24 @@
   .crumbs a{color:var(--mut);text-decoration:none}
   .crumbs a:hover{color:var(--blue)}
 
+  .back-row{margin:0 0 12px}
+  .back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    min-height:36px;
+    padding:5px 13px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--ghost-bg);
+    color:var(--sub);
+    font-size:.83rem;
+    font-weight:700;
+    text-decoration:none;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .back-link:hover{border-color:var(--blue);color:var(--blue)}
+
   /* layout principal com barra lateral direita padrão */
   .project-grid{
     display:grid;
@@ -428,6 +446,7 @@
 
   <div class="project-grid">
     <article class="article-body">
+      <div class="back-row"><a class="back-link" href="https://tyagoalves.github.io/#projetos">← Todos os projetos</a></div>
       <a class="cat-chip" href="#recursos">Aplicativos · Linux</a>
       <h1>WinTools: Win+H, Win+Shift+S, Win+Shift+T e Win+V no Linux</h1>
       <p class="lead">Um instalador gráfico que traz para o Linux os atalhos que você já usa no Windows — ditar por voz offline, recortar a tela, extrair texto de imagens e consultar o histórico do Ctrl+C.</p>
@@ -444,7 +463,6 @@
 
       <div class="hero-actions">
         <a class="btn blue" href="#baixar">⬇ Baixar instalador</a>
-        <a class="btn ghost" href="https://github.com/TyagoAlves/wintools">Ver código no GitHub</a>
       </div>
 
       <div class="toc-pills" aria-label="Seções do WinTools">

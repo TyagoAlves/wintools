@@ -6,17 +6,7 @@
 <title>WinTools: Win+H, Win+Shift+S e Win+V no seu Linux</title>
 <meta name="description" content="Ditado por voz (Win+H), print/recorte (Win+Shift+S), extrair texto da tela (Win+Shift+T) e histórico da área de transferência (Win+V) no Linux. Instaladores .deb, .rpm, pacman e .apk.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪟</text></svg>">
-<script>
-  (function () {
-    try {
-      var saved = localStorage.getItem("tyagoalves-theme") || localStorage.getItem("wintools-theme");
-      var theme = (saved === "light" || saved === "dark") ? saved : "dark";
-      document.documentElement.setAttribute("data-theme", theme);
-    } catch (e) {
-      document.documentElement.setAttribute("data-theme", "dark");
-    }
-  })();
-</script>
+<script src="https://tyagoalves.github.io/menu/menu.js?v=1"></script>
 <link rel="stylesheet" href="https://tyagoalves.github.io/assets/navbar.css?v=1">
 <style>
   :root,
@@ -450,43 +440,7 @@ wintools --install  <span class="cmt"># instala/repara tudo</span></code></pre>
   </section>
 </div>
 
-<footer>
-  <div class="wrap">
-    <div class="cols">
-      <div>
-        <div class="brand">🪟 Win<b>Tools</b></div>
-        <p>O jeito Windows de ver o Linux: ditado, print, OCR e histórico — com um clique, em qualquer distro.</p>
-      </div>
-      <div>
-        <h4>Navegação</h4>
-        <a href="https://tyagoalves.github.io/">Portal principal</a>
-        <a href="#recursos">Recursos</a>
-        <a href="#telas">Telas</a>
-        <a href="#tutorial">Tutorial</a>
-        <a href="#faq">FAQ</a>
-      </div>
-      <div>
-        <h4>Downloads</h4>
-        <a href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools_1.0.0_all.deb">.deb — Debian/Ubuntu</a>
-        <a href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-1.noarch.rpm">.rpm — Fedora</a>
-        <a href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-1-any.pkg.tar.zst">pacman — Arch</a>
-        <a href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-r0.apk">.apk — Alpine</a>
-      </div>
-      <div>
-        <h4>Comunidade</h4>
-        <a href="https://github.com/TyagoAlves/wintools">GitHub</a>
-        <a href="https://github.com/TyagoAlves/wintools/releases">Releases</a>
-        <a href="https://github.com/TyagoAlves/wintools/issues">Issues e sugestões</a>
-        <a href="https://diolinux.com.br">Inspirado no Diolinux</a>
-      </div>
-    </div>
-    <div class="bottom">
-      <span>© 2026 TyagoAlves · WinTools</span>
-      <span>·</span><a href="https://github.com/TyagoAlves/wintools/blob/master/LICENSE">Licença MIT</a>
-      <span>·</span><span>Feito para quem só quer que funcione 🐧</span>
-    </div>
-  </div>
-</footer>
+<footer id="contato"></footer>
 
 </body>
 </html>

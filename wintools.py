@@ -14,8 +14,10 @@ pacman (Arch/CachyOS/Manjaro/Endeavour) e zypper (openSUSE).
 
 Uso:
   python3 wintools.py            abre a interface grafica
+  python3 wintools.py --tab=N    abre diretamente na aba N (0=Painel, 1=Como usar, 2=Sobre)
   python3 wintools.py --check    verifica o estado (sem GUI)
   python3 wintools.py --install  instala/repara (sem GUI)
+  python3 wintools.py --version  mostra a versao (-V)
 """
 
 from __future__ import annotations
@@ -135,22 +137,22 @@ SYSTEM = SystemInfo()
 # ---------------------------------------------------------------------------
 PACKAGES: dict[str, dict[str, list[str]]] = {
     "apt": {
-        "ocr": ["tesseract-ocr", "tesseract-ocr-por", "tesseract-ocr-eng"],
+        "ocr": ["tesseract-ocr", "tesseract-ocr-por", "tesseract-ocr-eng", "python3-gi-cairo", "wl-clipboard", "xclip"],
         "clipboard": ["copyq", "wl-clipboard", "xclip"],
         "dictation": ["sox", "ydotool", "python3-venv", "python3-pip", "git"],
     },
     "dnf": {
-        "ocr": ["tesseract", "tesseract-langpack-por", "tesseract-langpack-eng"],
+        "ocr": ["tesseract", "tesseract-langpack-por", "tesseract-langpack-eng", "python3-cairo", "wl-clipboard", "xclip"],
         "clipboard": ["copyq", "wl-clipboard", "xclip"],
         "dictation": ["sox", "ydotool", "python3-pip", "git"],
     },
     "pacman": {
-        "ocr": ["tesseract", "tesseract-data-por", "tesseract-data-eng"],
+        "ocr": ["tesseract", "tesseract-data-por", "tesseract-data-eng", "python-cairo", "wl-clipboard", "xclip"],
         "clipboard": ["copyq", "wl-clipboard", "xclip"],
         "dictation": ["sox", "ydotool", "python", "git"],
     },
     "zypper": {
-        "ocr": ["tesseract", "tesseract-ocr-por", "tesseract-ocr-eng"],
+        "ocr": ["tesseract", "tesseract-ocr-por", "tesseract-ocr-eng", "python3-cairo", "wl-clipboard", "xclip"],
         "clipboard": ["copyq", "wl-clipboard", "xclip"],
         "dictation": ["sox", "ydotool", "python3-pip", "git"],
     },

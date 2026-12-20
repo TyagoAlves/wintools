@@ -26,13 +26,13 @@ DIST = ROOT / "dist"
 VERSION = "1.0.0"
 BUILD_TS = int(time.time())
 MAINTAINER = "TyagoAlves <wintools@users.noreply.github.com>"
-DESC = "Ferramentas estilo Windows no Linux: Win+H (ditado), Win+Shift+S (OCR) e Win+V (historico)"
+DESC = "Ferramentas estilo Windows no Linux: Win+H (ditado), Win+Shift+S (print), Win+Shift+T (OCR) e Win+V (historico)"
 
 SHIM = '#!/bin/sh\nexec python3 /usr/lib/wintools/wintools.py "$@"\n'
 DESKTOP = """[Desktop Entry]
 Type=Application
 Name=WinTools
-Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+S, Win+V)
+Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+S, Win+Shift+T, Win+V)
 Exec=wintools
 Icon=preferences-system
 Terminal=false
@@ -98,10 +98,10 @@ Section: utils
 Priority: optional
 Architecture: all
 Maintainer: {MAINTAINER}
-Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-3.0, tesseract-ocr, tesseract-ocr-por, tesseract-ocr-eng, copyq, wl-clipboard, xclip, sox, ydotool, python3-venv, python3-pip, git, curl, unzip
+Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, tesseract-ocr, tesseract-ocr-por, tesseract-ocr-eng, copyq, wl-clipboard, xclip, sox, ydotool, python3-venv, python3-pip, git, curl, unzip
 Description: {DESC}
- App grafico para instalar/reparar ditado por voz (Win+H), OCR da tela
- (Win+Shift+S) e historico da area de transferencia (Win+V) no Linux.
+ App grafico para instalar/reparar ditado por voz (Win+H), print/recorte
+ (Win+Shift+S), OCR da tela (Win+Shift+T) e historico da area de transferencia (Win+V) no Linux.
 """, encoding="utf-8")
     out = DIST / f"wintools_{VERSION}_all.deb"
     subprocess.run(["dpkg-deb", "--root-owner-group", "--build", str(stage), str(out)],
@@ -143,7 +143,7 @@ def build_arch() -> Path:
     shutil.rmtree(stage, ignore_errors=True)
     files = stage_files(stage)
     total = sum(f.stat().st_size for f in files)
-    depends = ["python", "python-gobject", "gtk3", "tesseract", "tesseract-data-por",
+    depends = ["python", "python-gobject", "python-cairo", "gtk3", "tesseract", "tesseract-data-por",
                "tesseract-data-eng", "copyq", "wl-clipboard", "xclip", "sox",
                "ydotool", "git", "curl", "unzip", "python-pip"]
     pkginfo = "\n".join([
@@ -257,7 +257,7 @@ def build_apk() -> Path:
     shutil.rmtree(stage, ignore_errors=True)
     files = stage_files(stage)
     total = sum(f.stat().st_size for f in files)
-    depends = ["python3", "py3-gobject", "gtk+3.0", "tesseract-ocr", "tesseract-ocr-por",
+    depends = ["python3", "py3-gobject", "py3-cairo", "gtk+3.0", "tesseract-ocr", "tesseract-ocr-por",
                "tesseract-ocr-eng", "copyq", "wl-clipboard", "xclip", "sox",
                "ydotool", "git", "curl", "unzip", "py3-pip"]
     dirs: set[str] = set()

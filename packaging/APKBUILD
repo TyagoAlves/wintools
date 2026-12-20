@@ -2,11 +2,11 @@
 pkgname=wintools
 pkgver=1.0.0
 pkgrel=0
-pkgdesc="Ferramentas estilo Windows no Linux: Win+H (ditado), Win+Shift+S (OCR) e Win+V (historico)"
+pkgdesc="Ferramentas estilo Windows no Linux: Win+H (ditado), Win+Shift+S (print), Win+Shift+T (OCR) e Win+V (historico)"
 url="https://github.com/TyagoAlves/wintools"
 arch="noarch"
 license="MIT"
-depends="python3 py3-gobject gtk+3.0 tesseract-ocr tesseract-ocr-por tesseract-ocr-eng
+depends="python3 py3-gobject py3-cairo gtk+3.0 tesseract-ocr tesseract-ocr-por tesseract-ocr-eng
 	copyq wl-clipboard xclip sox ydotool git curl unzip py3-pip"
 makedepends=""
 source="$pkgname-$pkgver.tar.gz::https://github.com/TyagoAlves/wintools/archive/refs/tags/v$pkgver.tar.gz"
@@ -27,7 +27,7 @@ package() {
 [Desktop Entry]
 Type=Application
 Name=WinTools
-Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+S, Win+V)
+Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+S, Win+Shift+T, Win+V)
 Exec=wintools
 Icon=preferences-system
 Terminal=false

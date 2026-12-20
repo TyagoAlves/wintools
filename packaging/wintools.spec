@@ -3,7 +3,7 @@
 Name:           wintools
 Version:        1.0.0
 Release:        1%{?dist}
-Summary:        Ferramentas estilo Windows no Linux (Win+H, Win+Shift+S, Win+V)
+Summary:        Ferramentas estilo Windows no Linux (Win+H, Win+Shift+S, Win+Shift+T, Win+V)
 License:        MIT
 URL:            https://github.com/TyagoAlves/wintools
 Source0:        wintools-%{version}.tar.gz
@@ -11,6 +11,7 @@ BuildArch:      noarch
 
 Requires:       python3 >= 3.10
 Requires:       python3-gobject
+Requires:       python3-cairo
 Requires:       gtk3
 Requires:       tesseract
 Requires:       tesseract-langpack-por
@@ -26,8 +27,8 @@ Requires:       curl
 Requires:       unzip
 
 %description
-App grafico para instalar/reparar ditado por voz (Win+H), OCR da tela
-(Win+Shift+S) e historico da area de transferencia (Win+V) no Linux.
+App grafico para instalar/reparar ditado por voz (Win+H), print/recorte
+(Win+Shift+S), OCR da tela (Win+Shift+T) e historico da area de transferencia (Win+V) no Linux.
 
 %prep
 %setup -q
@@ -48,7 +49,7 @@ cat > %{buildroot}%{_datadir}/applications/wintools.desktop <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=WinTools
-Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+S, Win+V)
+Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+S, Win+Shift+T, Win+V)
 Exec=wintools
 Icon=preferences-system
 Terminal=false

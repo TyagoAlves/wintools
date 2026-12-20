@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=for-the-badge)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-**Ditado por voz • Extrair texto da tela • Histórico da área de transferência**
+**Ditado por voz • Print/recorte • Extrair texto (OCR) • Histórico da área de transferência**
 
 🌐 **Site:** [tyagoalves.github.io/wintools](https://tyagoalves.github.io/wintools) ·
 ⬇ **Downloads:** [Release v1.0.0](https://github.com/TyagoAlves/wintools/releases/tag/v1.0.0)
@@ -52,7 +52,7 @@ Tudo **offline** no ditado: o áudio não sai do seu computador.
 ## 🚀 Começando
 
 ```bash
-git clone https://github.com/SEU-USUARIO/wintools.git
+git clone https://github.com/TyagoAlves/wintools.git
 cd wintools
 python3 wintools.py
 ```
@@ -63,17 +63,23 @@ Ou, sem clonar: baixe `wintools.zip`, descompacte e rode:
 ./abrir-wintools.sh
 ```
 
-Se o GTK3 não estiver instalado:
+Se o GTK3 (ou o binding Cairo usado pelo seletor OCR no X11) não estiver instalado:
 
 ```bash
 # Ubuntu / Debian / Zorin / Mint
-sudo apt install python3-gi gir1.2-gtk-3.0
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0
 
 # Fedora
-sudo dnf install python3-gobject gtk3
+sudo dnf install python3-gobject python3-cairo gtk3
 
 # Arch / CachyOS / Manjaro
-sudo pacman -S python-gobject gtk3
+sudo pacman -S python-gobject python-cairo gtk3
+
+# openSUSE
+sudo zypper install python3-gobject python3-cairo typelib-1_0-Gtk-3_0
+
+# Alpine Linux
+sudo apk add python3 py3-gobject3 py3-cairo gtk+3.0
 ```
 
 > Na primeira instalação aparece a janela de senha do sistema (polkit). Se você cancelar,
@@ -81,7 +87,9 @@ sudo pacman -S python-gobject gtk3
 
 ---
 
-## ⬇ Instaláveis (Release v1.0.0)
+## ⬇ Instaladores (Release v1.0.0)
+
+> **Nota:** a correção do OCR (`Win+Shift+T`) com seleção em múltiplos monitores no X11 e cópia via `xclip` já está no branch `master` (via `git clone`). Os pacotes abaixo referem-se à tag `v1.0.0` até a publicação da próxima release.
 
 | Distro | Arquivo | Instalar |
 |---|---|---|
@@ -92,7 +100,7 @@ sudo pacman -S python-gobject gtk3
 
 Downloads na [Release v1.0.0](https://github.com/TyagoAlves/wintools/releases/tag/v1.0.0) e receitas de build
 (`PKGBUILD`, `APKBUILD`, spec) na pasta [`packaging/`](packaging). Depois de instalar o pacote,
-abra o app **WinTools** no menu e clique em **Instalar / Reparar**.
+abra o app **WinTools** no menu e clique em **Instalar / Reparar**. No Alpine, as dependências são declaradas diretamente no `.apk` (a auto-instalação interna de pacotes via GUI cobre `apt`, `dnf`, `pacman` e `zypper`).
 
 ## 🐧 Distros suportadas
 
@@ -133,16 +141,18 @@ python3 wintools.py --tab=2     # abre já na aba "Como usar"
 | Caminho | Para que serve |
 |---|---|
 | `~/.local/bin/dictation-toggle` | Alterna o ditado (Win+H) |
-| `~/.local/bin/ocr-area` | Seleção + OCR (Win+Shift+S) |
+| `~/.local/bin/ocr-area` | Seleção (inclusive multi-monitor no X11) + OCR (`Win+Shift+T`) + cópia via `xclip`/`wl-copy` |
 | `~/.local/share/wintools/` | nerd-dictation, venv/VOSK e modelo PT-BR |
+| `~/.local/share/applications/wintools.desktop` | Lançador no menu de aplicativos |
 | `~/.config/systemd/user/ydotoold.service` | Digitação via uinput no Wayland |
 | `~/.config/autostart/wintools-copyq.desktop` | CopyQ no login |
+| `~/.cache/wintools-dictation.log` | Log de diagnóstico do ditado por voz |
 
 ---
 
 ## ❓ Perguntas frequentes
 
-**O texto doditado não aparece.**
+**O texto do ditado não aparece.**
 Clique dentro de um campo de texto antes de apertar Win+H. O texto é digitado onde o cursor está.
 Veja `~/.cache/wintools-dictation.log`.
 

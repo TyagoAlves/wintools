@@ -1,0 +1,39 @@
+# Maintainer: TyagoAlves <wintools@users.noreply.github.com>
+pkgname=wintools
+pkgver=1.0.0
+pkgrel=0
+pkgdesc="Ferramentas estilo Windows no Linux: Win+H (ditado), Win+Shift+S (OCR) e Win+V (historico)"
+url="https://github.com/TyagoAlves/wintools"
+arch="noarch"
+license="MIT"
+depends="python3 py3-gobject gtk+3.0 tesseract-ocr tesseract-ocr-por tesseract-ocr-eng
+	copyq wl-clipboard xclip sox ydotool git curl unzip py3-pip"
+makedepends=""
+source="$pkgname-$pkgver.tar.gz::https://github.com/TyagoAlves/wintools/archive/refs/tags/v$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-$pkgver"
+
+package() {
+	mkdir -p "$pkgdir"/usr/lib/wintools \
+		"$pkgdir"/usr/bin \
+		"$pkgdir"/usr/share/applications \
+		"$pkgdir"/usr/share/doc/wintools/screenshots
+	install -m 644 wintools.py "$pkgdir"/usr/lib/wintools/
+	install -m 644 README.md LICENSE "$pkgdir"/usr/share/doc/wintools/
+	install -m 644 screenshots/*.png "$pkgdir"/usr/share/doc/wintools/screenshots/
+	printf '#!/bin/sh\nexec python3 /usr/lib/wintools/wintools.py "$@"\n' \
+		> "$pkgdir"/usr/bin/wintools
+	chmod 755 "$pkgdir"/usr/bin/wintools
+	cat > "$pkgdir"/usr/share/applications/wintools.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=WinTools
+Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+S, Win+V)
+Exec=wintools
+Icon=preferences-system
+Terminal=false
+Categories=System;Settings;
+EOF
+	chmod 644 "$pkgdir"/usr/share/applications/wintools.desktop
+}
+
+sha512sums="dbc51e94b6e556c103cc83d37991af7c821e11fff54eabffe587de7f82a6e2959562dfd4cba1411c9b0cc7a2c6e253c20487ab7951bb05d6a62df7df981d2016  wintools-1.0.0.tar.gz"

@@ -5,7 +5,8 @@ WinTools - instalar/configurar ferramentas estilo Windows no Linux.
 
 Instala e repara:
   * Win+H       -> ditado voz -> texto (nerd-dictation + VOSK, offline)
-  * Win+Shift+S -> selecionar area -> OCR -> area de transferencia
+  * Win+Shift+T -> selecionar area -> OCR -> area de transferencia
+  * Win+Shift+S -> captura de tela (print/recorte), como no Windows
   * Win+V       -> historico da area de transferencia (CopyQ)
 
 Suporta: apt (Ubuntu/Debian/Zorin/Mint/Pop), dnf (Fedora/RHEL),
@@ -254,82 +255,166 @@ nohup "$PYBIN" "$ND" begin \
 disown || true
 '''
 
-OCR_SCRIPT = r'''#!/usr/bin/env bash
+OCR_SCRIPT = r'''#!/usr/bin/env python3
 # WinTools - seleciona area -> OCR -> clipboard (gerado automaticamente)
-set -euo pipefail
-export PATH="/usr/local/bin:/usr/bin:/bin"
-TMP="$(mktemp /tmp/wintools-ocr-XXXXXX.png)"
-OUT="$(mktemp -u /tmp/wintools-ocr-XXXXXX)"
-trap 'rm -f "$TMP" "$OUT.txt" 2>/dev/null || true' EXIT
+import gi
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib
 
-notify() {
-  command -v notify-send >/dev/null 2>&1 && \
-    notify-send -a WinTools "Extrair texto da tela" "$1" || true
-}
-
-X=0; Y=0; W=0; H=0
-# Selecao nativa do GNOME Shell (funciona em Wayland)
-if command -v gdbus >/dev/null 2>&1; then
-  AREA="$(gdbus call --session \
-      --dest org.gnome.Shell.Screenshot \
-      --object-path /org/gnome/Shell/Screenshot \
-      --method org.gnome.Shell.Screenshot.SelectArea 2>/dev/null || true)"
-  read -r X Y W H < <(printf '%s' "$AREA" | grep -oE '\-?[0-9]+' | head -4 | tr '\n' ' ')
-fi
-
-# Fallbacks para outros ambientes
-if [ -z "${W:-}" ] || [ "$W" -le 0 ] 2>/dev/null; then
-  if command -v gnome-screenshot >/dev/null 2>&1; then
-    gnome-screenshot -a -f "$TMP" >/dev/null 2>&1 || true
-  elif command -v scrot >/dev/null 2>&1; then
-    scrot -s "$TMP" >/dev/null 2>&1 || true
-  else
-    notify "Selecao de area indisponivel neste ambiente."
-    exit 0
-  fi
-else
-  gdbus call --session \
-    --dest org.gnome.Shell.Screenshot \
-    --object-path /org/gnome/Shell/Screenshot \
-    --method org.gnome.Shell.Screenshot.ScreenshotArea \
-    "$X" "$Y" "$W" "$H" false "$TMP" >/dev/null 2>&1 || true
-fi
-
-if [ ! -s "$TMP" ]; then
-  notify "Falha ao capturar a area."
-  exit 1
-fi
-
-LANGS="por+eng"
-if ! tesseract --list-langs 2>/dev/null | grep -q '^por$'; then
-  LANGS="eng"
-fi
-tesseract "$TMP" "$OUT" -l "$LANGS" --psm 6 >/dev/null 2>&1 || \
-tesseract "$TMP" "$OUT" -l "$LANGS" >/dev/null 2>&1 || true
-
-if [ ! -f "$OUT.txt" ] || [ ! -s "$OUT.txt" ]; then
-  notify "Nenhum texto detectado na area selecionada."
-  exit 0
-fi
-
-python3 - "$OUT.txt" <<'PYEOF'
+import os
+import shutil
+import subprocess
 import sys
-p = sys.argv[1]
-t = open(p, encoding="utf-8", errors="ignore").read().strip()
-open(p, "w", encoding="utf-8").write(t)
-PYEOF
+import tempfile
+import time
 
-if command -v wl-copy >/dev/null 2>&1 && [ -n "${WAYLAND_DISPLAY:-}" ]; then
-  wl-copy < "$OUT.txt"
-elif command -v xclip >/dev/null 2>&1; then
-  xclip -selection clipboard < "$OUT.txt"
-else
-  notify "Copiado, mas sem wl-copy/xclip para a area de transferencia."
-  exit 1
-fi
+DEST = "org.freedesktop.portal.Desktop"
+PATH = "/org/freedesktop/portal/desktop"
+IFACE = "org.freedesktop.portal.Screenshot"
+REQUEST_IFACE = "org.freedesktop.portal.Request"
 
-PREVIEW="$(head -c 110 "$OUT.txt" | tr '\n' ' ')"
-notify "Texto copiado. Cole com Ctrl+V: $PREVIEW"
+
+def notify(msg):
+    try:
+        subprocess.run(
+            ["notify-send", "-a", "WinTools", "Extrair texto da tela", msg],
+            check=False, timeout=3,
+        )
+    except Exception:
+        pass
+
+
+def ocr_file(image_path):
+    base = tempfile.mktemp(prefix="wintools-ocr-", dir="/tmp")
+    txt = base + ".txt"
+    langs = "por+eng"
+    try:
+        out = subprocess.run(["tesseract", "--list-langs"], capture_output=True,
+                             text=True, timeout=5, check=False).stdout
+        if "por" not in out:
+            langs = "eng"
+    except Exception:
+        langs = "eng"
+
+    ok = False
+    for extra in (["--psm", "6"], []):
+        try:
+            r = subprocess.run(["tesseract", image_path, base, "-l", langs] + extra,
+                               capture_output=True, text=True, timeout=30, check=False)
+            if r.returncode == 0 and os.path.isfile(txt):
+                ok = True
+                break
+        except Exception:
+            pass
+
+    if not ok or not os.path.isfile(txt):
+        notify("Falha no OCR (tesseract).")
+        return False
+
+    with open(txt, "r", encoding="utf-8", errors="ignore") as fh:
+        text = fh.read().strip()
+    if not text:
+        notify("Nenhum texto detectado na imagem.")
+        return False
+
+    copied = False
+    try:
+        subprocess.run(["wl-copy"], input=text.encode("utf-8"), check=False, timeout=5)
+        copied = True
+    except Exception:
+        pass
+    if not copied:
+        try:
+            subprocess.run(["xclip", "-selection", "clipboard"],
+                           input=text.encode("utf-8"), check=False, timeout=5)
+            copied = True
+        except Exception:
+            pass
+
+    preview = text[:140].replace("\n", " ")
+    notify("Texto copiado. Cole com Ctrl+V: " + preview)
+    return True
+
+
+def try_clipboard_image(image_path):
+    try:
+        with open(image_path, "wb") as fh:
+            r = subprocess.run(["wl-paste", "--type", "image/png"], stdout=fh,
+                               stderr=subprocess.DEVNULL, check=False, timeout=5)
+        return r.returncode == 0 and os.path.getsize(image_path) > 0
+    except Exception:
+        return False
+
+
+def main():
+    tmp_dir = tempfile.mkdtemp(prefix="wintools-portal-", dir="/tmp")
+    image_path = os.path.join(tmp_dir, "selection.png")
+    notify("Selecione a area com o texto (como no print).")
+
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    loop = GLib.MainLoop()
+    result = {"uri": None}
+    token = "ocr_%d_%d" % (int(time.time() * 1000), os.getpid())
+
+    options = GLib.Variant("a{sv}", {
+        "interactive": GLib.Variant("b", True),
+        "handle_token": GLib.Variant("s", token),
+    })
+
+    def on_response(conn, sender, obj_path, iface, signal, params, *user_data):
+        try:
+            code, results = params.unpack()
+            if code == 0 and "uri" in results:
+                value = results["uri"]
+                result["uri"] = (value.get_string() if hasattr(value, "get_string")
+                                 else str(value))
+        except Exception:
+            pass
+        loop.quit()
+
+    try:
+        res = bus.call_sync(
+            DEST, PATH, IFACE, "Screenshot",
+            GLib.Variant("(sa{sv})", ("", options)),
+            GLib.VariantType("(o)"), Gio.DBusCallFlags.NONE, -1, None,
+        )
+        handle = res.unpack()[0]
+        bus.signal_subscribe(
+            DEST, REQUEST_IFACE, "Response", handle, None,
+            Gio.DBusSignalFlags.NONE, on_response,
+        )
+        GLib.timeout_add(60000, loop.quit)
+        loop.run()
+    except Exception as exc:
+        notify("Nao foi possivel abrir a selecao: " + str(exc))
+        if try_clipboard_image(image_path):
+            ocr_file(image_path)
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        return 1
+
+    uri = result["uri"]
+    if uri:
+        try:
+            src = GLib.filename_from_uri(uri)[0]
+            shutil.copyfile(src, image_path)
+        except Exception as exc:
+            notify("Falha ao abrir a captura: " + str(exc))
+
+    if not os.path.isfile(image_path) or os.path.getsize(image_path) == 0:
+        if try_clipboard_image(image_path):
+            notify("Usei a imagem que ja estava na area de transferencia.")
+        else:
+            notify("Captura cancelada. Use Win+Shift+S para recortar e depois Win+Shift+T.")
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            return 0
+
+    ocr_file(image_path)
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
 '''
 
 YDOTOOLD_UNIT = """[Unit]
@@ -605,7 +690,7 @@ def install_launcher(r: Runner) -> None:
         "[Desktop Entry]\n"
         "Type=Application\n"
         "Name=WinTools\n"
-        "Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+S, Win+V)\n"
+        "Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+T, Win+Shift+S, Win+V)\n"
         f"Exec=python3 {shlex.quote(str(script))}\n"
         "Icon=preferences-system\n"
         "Terminal=false\n"
@@ -639,6 +724,10 @@ def setup_keybindings(r: Runner) -> None:
     # Win+H nao pode minimizar a janela
     gsettings("org.gnome.desktop.wm.keybindings", "minimize", "[]", r)
 
+    # Win+Shift+S = captura de tela (print/recorte), como no Windows
+    gsettings("org.gnome.shell.keybindings", "show-screenshot-ui",
+              "['Print', '<Super><Shift>s']", r)
+
     # Win+V era usado pela bandeja de mensagens
     tray = gsettings("org.gnome.shell.keybindings", "toggle-message-tray", runner=r).stdout.strip()
     if "<Super>v" in tray:
@@ -651,7 +740,7 @@ def setup_keybindings(r: Runner) -> None:
         paths = [p.strip().strip("'") for p in cur[1:-1].split(",") if p.strip()]
     ours = {f"/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/{k}/"
             for k in (KB_DICT, KB_OCR, KB_CLIP)}
-    paths = [p for p in paths if p not in ours]
+    paths = [p for p in paths if p not in ours and "screenshot-snip" not in p]
     for k in (KB_DICT, KB_OCR, KB_CLIP):
         paths.append(f"/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/{k}/")
     gsettings("org.gnome.settings-daemon.plugins.media-keys", "custom-keybindings",
@@ -659,7 +748,7 @@ def setup_keybindings(r: Runner) -> None:
 
     entries = [
         (KB_DICT, "Ditado (Win+H)", str(BIN / "dictation-toggle"), "<Super>h"),
-        (KB_OCR, "Extrair texto da tela (Win+Shift+S)", str(BIN / "ocr-area"), "<Super><Shift>s"),
+        (KB_OCR, "Extrair texto da tela (Win+Shift+T)", str(BIN / "ocr-area"), "<Super><Shift>t"),
         (KB_CLIP, "Historico da area de transferencia (Win+V)", "copyq toggle", "<Super>v"),
     ]
     for key, name, command, binding in entries:
@@ -667,7 +756,7 @@ def setup_keybindings(r: Runner) -> None:
         gsettings(schema_path, "name", f"'{name}'", r)
         gsettings(schema_path, "command", f"'{command}'", r)
         gsettings(schema_path, "binding", f"'{binding}'", r)
-    r.log("==> Atalhos: Win+H / Win+Shift+S / Win+V.")
+    r.log("==> Atalhos: Win+H / Win+Shift+T (OCR) / Win+Shift+S (print) / Win+V.")
 
 
 def cleanup_old(r: Runner) -> None:
@@ -752,7 +841,7 @@ def check_all() -> list[tuple[str, bool, str]]:
     if SYSTEM.is_gnome:
         for key, expected, label in (
             (KB_DICT, "<Super>h", "Atalho Win+H"),
-            (KB_OCR, "<Super><Shift>s", "Atalho Win+Shift+S"),
+            (KB_OCR, "<Super><Shift>t", "Atalho Win+Shift+T (OCR)"),
             (KB_CLIP, "<Super>v", "Atalho Win+V"),
         ):
             cp = subprocess.run(["gsettings", "get",
@@ -760,6 +849,12 @@ def check_all() -> list[tuple[str, bool, str]]:
                                 capture_output=True, text=True)
             val = cp.stdout.strip().strip("'")
             item(label, val == expected, val or "nao definido")
+        shot = subprocess.run(
+            ["gsettings", "get", "org.gnome.shell.keybindings", "show-screenshot-ui"],
+            capture_output=True, text=True,
+        ).stdout
+        item("Atalho Win+Shift+S (print)",
+             "<Super><Shift>s" in shot or "<Shift><Super>s" in shot, shot.strip())
         cp = subprocess.run(["gsettings", "get", "org.gnome.desktop.wm.keybindings", "minimize"],
                             capture_output=True, text=True)
         item("Win+H livre (nao minimiza)", "h" not in cp.stdout.lower(), cp.stdout.strip())
@@ -810,7 +905,7 @@ def build_gui(tab: int = 1) -> int:
             self.add(head)
 
             title = Gtk.Label()
-            title.set_markup("<b>WinTools</b>  -  Win+H / Win+Shift+S / Win+V")
+            title.set_markup("<b>WinTools</b>  -  Win+H / Win+Shift+T / Win+Shift+S / Win+V")
             title.set_xalign(0)
             head.pack_start(title, False, False, 0)
 
@@ -894,11 +989,14 @@ Pressione <b>Win+H</b>: aparece "Ouvindo...". Fale.
 Pressione <b>Win+H</b> de novo: o texto é digitado no campo ativo.
 Se nada aparecer, clique no campo de texto antes de pressionar Win+H.
 
-<b>2) Extrair texto da tela - Win+Shift+S</b>
-Pressione <b>Win+Shift+S</b>, selecione a área com o mouse.
+<b>2) Extrair texto da tela - Win+Shift+T</b>
+Pressione <b>Win+Shift+T</b>, selecione a área com o mouse.
 O texto reconhecido é copiado: cole com <b>Ctrl+V</b>.
 
-<b>3) Histórico - Win+V</b>
+<b>3) Print / recorte - Win+Shift+S</b>
+Pressione <b>Win+Shift+S</b> (ou <b>Print</b>) para recortar a tela, como no Windows.
+
+<b>4) Histórico - Win+V</b>
 Pressione <b>Win+V</b> para abrir o histórico do CopyQ.
 Clique em um item para recolocá-lo na área de transferência.
 

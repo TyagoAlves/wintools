@@ -202,7 +202,57 @@ def build_arch() -> Path:
     return out
 
 
+def _make_tar(entries: list[tuple[str, bytes | None, int]], checksums: bool = False) -> bytes:
+    """Monta um tar (PAX) a partir de (nome, conteudo|None=dir, modo).
+
+    Com checksums=True, cada arquivo ganha o header pax
+    APK-TOOLS.checksum.SHA1 (exigido pelo apk-tools 3 em pacotes v2).
+    """
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as tf:
+        for name, data, mode in entries:
+            info = tarfile.TarInfo(name)
+            info.mode = mode
+            info.mtime = BUILD_TS
+            info.uname = info.gname = "root"
+            info.uid = info.gid = 0
+            info.pax_headers = {"atime": "0", "ctime": "0"}
+            if checksums and data is not None:
+                info.pax_headers["APK-TOOLS.checksum.SHA1"] = (
+                    hashlib.sha1(data).hexdigest())
+            if data is None:
+                info.type = tarfile.DIRTYPE
+                info.size = 0
+                tf.addfile(info)
+            else:
+                info.size = len(data)
+                tf.addfile(info, io.BytesIO(data))
+    return buf.getvalue()
+
+
+def _cut_tar(raw: bytes) -> bytes:
+    """Remove o marcador de fim (blocos zero) do tar, como o abuild-tar --cut."""
+    off = 0
+    while off + 512 <= len(raw):
+        blk = raw[off:off + 512]
+        if not blk.strip(b"\x00"):
+            break
+        size = int(blk[124:136].split(b"\x00")[0].strip() or b"0", 8)
+        off += 512 + ((size + 511) // 512) * 512
+    return raw[:off]
+
+
+def _gzip(data: bytes) -> bytes:
+    out = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=out,
+                       compresslevel=9, mtime=BUILD_TS) as gz:
+        gz.write(data)
+    return out.getvalue()
+
+
 def build_apk() -> Path:
+    # Formato v2: dois fluxos gzip concatenados (controle + dados), sem assinatura.
+    # O datahash no .PKGINFO e o SHA-256 do fluxo de dados (data.tar.gz).
     stage = DIST / "_stage-apk"
     shutil.rmtree(stage, ignore_errors=True)
     files = stage_files(stage)
@@ -210,6 +260,18 @@ def build_apk() -> Path:
     depends = ["python3", "py3-gobject", "gtk+3.0", "tesseract-ocr", "tesseract-ocr-por",
                "tesseract-ocr-eng", "copyq", "wl-clipboard", "xclip", "sox",
                "ydotool", "git", "curl", "unzip", "py3-pip"]
+    dirs: set[str] = set()
+    file_entries: list[tuple[str, bytes | None, int]] = []
+    for f in files:
+        rel = f.relative_to(stage).as_posix()
+        for parent in Path(rel).parents:
+            if str(parent) != ".":
+                dirs.add(parent.as_posix())
+        file_entries.append((rel, f.read_bytes(), f.stat().st_mode & 0o777))
+    data_entries = sorted(
+        [(d + "/", None, 0o755) for d in dirs] + file_entries, key=lambda e: e[0])
+    data_gz = _gzip(_make_tar(data_entries, checksums=True))
+    datahash = hashlib.sha256(data_gz).hexdigest()
     pkginfo = "\n".join([
         "pkgname = wintools",
         f"pkgver = {VERSION}-r0",
@@ -219,23 +281,15 @@ def build_apk() -> Path:
         f"packager = {MAINTAINER}",
         f"size = {total}",
         "arch = noarch",
+        "origin = wintools",
         "license = MIT",
         *[f"depend = {d}" for d in depends],
+        f"datahash = {datahash}",
         "",
     ])
-    control = gz_tar([(".PKGINFO", pkginfo.encode(), 0o644)])
-    data_members = []
-    for f in sorted(files, key=lambda p: str(p)):
-        rel = f.relative_to(stage).as_posix()
-        data_members.append((rel, f.read_bytes(), f.stat().st_mode & 0o777))
-    data = gz_tar(data_members)
-    outer = io.BytesIO()
-    with tarfile.open(fileobj=outer, mode="w") as tf:
-        tar_add(tf, "control.tar.gz", control, 0o644, BUILD_TS)
-        tar_add(tf, "data.tar.gz", data, 0o644, BUILD_TS)
+    control_gz = _gzip(_cut_tar(_make_tar([(".PKGINFO", pkginfo.encode(), 0o644)])))
     out = DIST / f"wintools-{VERSION}-r0.apk"
-    with gzip.GzipFile(filename=str(out), mode="wb", mtime=BUILD_TS) as gz:
-        gz.write(outer.getvalue())
+    out.write_bytes(control_gz + data_gz)
     shutil.rmtree(stage, ignore_errors=True)
     return out
 

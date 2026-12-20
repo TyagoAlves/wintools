@@ -1,51 +1,182 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WinTools: Win+H, Win+Shift+S e Win+V no seu Linux</title>
 <meta name="description" content="Ditado por voz (Win+H), print/recorte (Win+Shift+S), extrair texto da tela (Win+Shift+T) e histórico da área de transferência (Win+V) no Linux. Instaladores .deb, .rpm, pacman e .apk.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪟</text></svg>">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("wintools-theme");
+      var theme = (saved === "light" || saved === "dark") ? saved : "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  })();
+</script>
 <style>
-  :root{
-    --blue:#2568ef; --blue-dark:#22334c; --ink:#121212; --body:#333;
-    --mut:#767676; --line:#e3e3e3; --grey:#f5f5f5; --footer:#1c1d1e;
-    --green:#00a86b; --purple:#8c0ff7; --red:#ff3b3b; --yellow:#e6a817;
+  :root,
+  [data-theme="dark"]{
+    color-scheme: dark;
+    --blue:#3b82f6;
+    --blue-hover:#2563eb;
+    --blue-dark:#17253b;
+    --bg:#0f1115;
+    --surface:#161a21;
+    --surface-2:#1c212b;
+    --ink:#f2f5fa;
+    --body:#cfd6e2;
+    --sub:#a4afc2;
+    --mut:#8b95a7;
+    --line:rgba(255,255,255,.10);
+    --line-strong:rgba(255,255,255,.20);
+    --grey:#161a21;
+    --topbar-bg:rgba(9,11,15,.86);
+    --topbar-text:#b4bfd2;
+    --header-bg:rgba(15,17,21,.70);
+    --header-bg-scrolled:rgba(15,17,21,.82);
+    --header-shadow:0 8px 30px rgba(0,0,0,.38);
+    --card-shadow:0 12px 28px rgba(0,0,0,.42);
+    --hl-num:#343e50;
+    --kbd-bg:#222836;
+    --kbd-border:rgba(255,255,255,.18);
+    --code-bg:#0b0e14;
+    --code-inline-bg:#1c2230;
+    --ghost-bg:rgba(255,255,255,.04);
+    --footer:#0a0c10;
+    --footer-border:rgba(255,255,255,.08);
+    --green:#22c55e;
+    --purple:#a855f7;
+    --red:#f87171;
+    --yellow:#facc15;
     --radius:12px;
   }
+
+  [data-theme="light"]{
+    color-scheme: light;
+    --blue:#2568ef;
+    --blue-hover:#1b54c9;
+    --blue-dark:#22334c;
+    --bg:#ffffff;
+    --surface:#ffffff;
+    --surface-2:#f5f6f8;
+    --ink:#121212;
+    --body:#333333;
+    --sub:#555555;
+    --mut:#767676;
+    --line:#e3e5e8;
+    --line-strong:#121212;
+    --grey:#f5f5f5;
+    --topbar-bg:rgba(18,18,18,.94);
+    --topbar-text:#cfcfcf;
+    --header-bg:rgba(255,255,255,.74);
+    --header-bg-scrolled:rgba(255,255,255,.86);
+    --header-shadow:0 8px 24px rgba(18,18,18,.08);
+    --card-shadow:0 8px 24px rgba(18,18,18,.10);
+    --hl-num:#d7dee8;
+    --kbd-bg:#f5f5f5;
+    --kbd-border:#d4d8df;
+    --code-bg:#12161d;
+    --code-inline-bg:#f3f4f6;
+    --ghost-bg:#ffffff;
+    --footer:#1c1d1e;
+    --footer-border:#333333;
+    --green:#00a86b;
+    --purple:#8c0ff7;
+    --red:#ff3b3b;
+    --yellow:#e6a817;
+    --radius:12px;
+  }
+
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Ubuntu,sans-serif;background:#fff;color:var(--body);line-height:1.65}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Ubuntu,sans-serif;
+    background:var(--bg);
+    color:var(--body);
+    line-height:1.65;
+    transition:background-color .22s ease, color .22s ease;
+  }
   a{color:var(--blue)}
   .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
   img{max-width:100%}
 
   /* barra superior */
-  .topbar{background:var(--ink);color:#cfcfcf;font-size:.85rem}
+  .topbar{
+    background:var(--topbar-bg);
+    color:var(--topbar-text);
+    font-size:.85rem;
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+  }
   .topbar .wrap{display:flex;align-items:center;gap:16px;padding-top:8px;padding-bottom:8px}
   .topbar .tag{color:#fff;font-weight:600}
   .topbar nav{margin-left:auto;display:flex;gap:16px}
-  .topbar a{color:#cfcfcf;text-decoration:none}
+  .topbar a{color:var(--topbar-text);text-decoration:none}
   .topbar a:hover{color:#fff}
 
-  /* cabeçalho */
-  header.site{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-  header.site .wrap{display:flex;align-items:center;gap:22px;padding-top:14px;padding-bottom:14px}
+  /* cabeçalho com transparência / efeito vidro (estilo Diolinux) */
+  header.site{
+    background:var(--header-bg);
+    backdrop-filter:blur(16px) saturate(180%);
+    -webkit-backdrop-filter:blur(16px) saturate(180%);
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    z-index:50;
+    transition:background-color .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  header.site.scrolled{
+    background:var(--header-bg-scrolled);
+    box-shadow:var(--header-shadow);
+  }
+  header.site .wrap{display:flex;align-items:center;gap:18px;padding-top:13px;padding-bottom:13px}
   .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
   .logo .word{font-size:1.55rem;font-weight:900;letter-spacing:-.03em}
   .logo .word b{color:var(--blue);font-weight:900}
   .logo .tagline{display:block;font-size:.72rem;font-weight:500;color:var(--mut);letter-spacing:0}
-  nav.main{margin-left:auto;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-  nav.main a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}
+  nav.main{margin-left:auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  nav.main a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem;transition:color .15s ease}
   nav.main a:hover{color:var(--blue)}
-  .btn{display:inline-block;padding:11px 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:.95rem;border:1px solid transparent;cursor:pointer}
+
+  .header-tools{display:flex;align-items:center;gap:10px;margin-left:8px}
+  .theme-toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:7px 13px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--ghost-bg);
+    color:var(--ink);
+    font:inherit;
+    font-size:.86rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:border-color .18s ease, background-color .18s ease, color .18s ease, transform .12s ease;
+    white-space:nowrap;
+  }
+  .theme-toggle:hover{
+    border-color:var(--blue);
+    color:var(--blue);
+  }
+  .theme-toggle:active{transform:scale(.97)}
+  .theme-toggle svg{width:16px;height:16px;flex-shrink:0}
+
+  .btn{display:inline-block;padding:11px 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:.95rem;border:1px solid transparent;cursor:pointer;transition:background-color .18s ease, border-color .18s ease, color .18s ease}
   .btn.blue{background:var(--blue);color:#fff}
-  .btn.blue:hover{background:#1b54c9}
-  .btn.dark{background:var(--ink);color:#fff}
-  .btn.dark:hover{background:#333}
-  .btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn.blue:hover{background:var(--blue-hover);color:#fff}
+  .btn.dark{background:#12151c;color:#fff;border-color:rgba(255,255,255,.16)}
+  .btn.dark:hover{background:#232938}
+  .btn.ghost{background:var(--ghost-bg);border-color:var(--line);color:var(--ink)}
   .btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
-  .btn.white{background:#fff;color:var(--ink)}
+  .btn.white{background:#fff;color:#121212}
+  .btn.white:hover{background:#eef3ff}
   .btn.small{padding:8px 16px;font-size:.88rem}
 
   .crumbs{font-size:.85rem;color:var(--mut);padding:16px 0 0}
@@ -56,7 +187,7 @@
   .hero-grid{display:grid;grid-template-columns:1fr 330px;gap:36px;padding:26px 0 10px}
   .cat-chip{display:inline-block;background:var(--blue);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:6px;text-decoration:none}
   h1{font-size:clamp(1.9rem,4.4vw,2.9rem);line-height:1.18;color:var(--ink);margin:14px 0 12px;letter-spacing:-.02em}
-  .lead{font-size:1.13rem;color:#555;margin:0 0 14px}
+  .lead{font-size:1.13rem;color:var(--sub);margin:0 0 14px}
   .meta{font-size:.88rem;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
   .meta .author{color:var(--ink);font-weight:700}
   .meta .sep{opacity:.5}
@@ -64,46 +195,46 @@
   figure.cover img{width:100%;border-radius:var(--radius);border:1px solid var(--line);display:block}
   figure.cover figcaption{font-size:.85rem;color:var(--mut);border-bottom:1px solid var(--line);padding:10px 2px 16px}
   .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
-  kbd{display:inline-block;background:var(--grey);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:1px 9px;font-family:inherit;font-weight:700;font-size:.9em;color:var(--ink)}
+  kbd{display:inline-block;background:var(--kbd-bg);border:1px solid var(--kbd-border);border-bottom-width:3px;border-radius:7px;padding:1px 9px;font-family:inherit;font-weight:700;font-size:.9em;color:var(--ink)}
 
   aside .side-title{font-size:1.05rem;color:var(--ink);margin:4px 0 6px;border-bottom:3px solid var(--blue);padding-bottom:8px}
   .hl{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--body)}
   .hl:last-child{border-bottom:none}
-  .hl .num{font-size:1.7rem;font-weight:900;color:#d7dee8;line-height:1.05;min-width:30px}
+  .hl .num{font-size:1.7rem;font-weight:900;color:var(--hl-num);line-height:1.05;min-width:30px;transition:color .15s ease}
   .hl:hover .num{color:var(--blue)}
   .hl img{width:88px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
   .hl .t{font-weight:700;color:var(--ink);font-size:.95rem;line-height:1.35;display:block}
   .hl .s{font-size:.8rem;color:var(--mut)}
 
   /* atalhos rápidos */
-  .quick{background:var(--grey);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:34px}
+  .quick{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:34px}
   .quick .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0}
   .quick .item{padding:22px 18px;border-left:1px solid var(--line)}
   .quick .item:first-child{border-left:none}
   .quick .item .ic{font-size:1.4rem}
   .quick .item b{color:var(--ink);display:block;margin:6px 0 4px}
-  .quick .item p{margin:0;font-size:.92rem;color:#555}
+  .quick .item p{margin:0;font-size:.92rem;color:var(--sub)}
 
   section{padding:46px 0 6px}
-  .sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:24px}
+  .sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:2px solid var(--line-strong);padding-bottom:10px;margin-bottom:24px}
   .sec-head h2{margin:0;font-size:1.65rem;color:var(--ink);letter-spacing:-.01em}
   .sec-head .dot{color:var(--blue)}
   .sec-head a{margin-left:auto;text-decoration:none;font-weight:700;font-size:.92rem;white-space:nowrap}
   .sec-head a:hover{text-decoration:underline}
-  .sec-sub{color:#555;margin:-12px 0 24px}
+  .sec-sub{color:var(--sub);margin:-12px 0 24px}
 
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
-  .post{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;text-decoration:none;color:var(--body);display:block}
-  .post:hover{box-shadow:0 8px 24px rgba(18,18,18,.10)}
-  .post img.thumb{width:100%;height:190px;object-fit:cover;display:block}
+  .post{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface);text-decoration:none;color:var(--body);display:block;transition:box-shadow .2s ease, transform .18s ease, border-color .2s ease}
+  .post:hover{box-shadow:var(--card-shadow);border-color:rgba(59,130,246,.35);transform:translateY(-2px)}
+  .post img.thumb{width:100%;height:190px;object-fit:cover;display:block;border-bottom:1px solid var(--line)}
   .post .in{padding:16px 18px 18px}
   .post .cat{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
   .post h3{margin:6px 0 8px;font-size:1.12rem;color:var(--ink);line-height:1.35}
-  .post p{margin:0;font-size:.94rem;color:#555}
+  .post p{margin:0;font-size:.94rem;color:var(--sub)}
   .post .meta{margin:12px 0 0}
 
   /* faixa CTA (estilo newsletter) */
-  .cta-band{background:linear-gradient(135deg,var(--blue-dark),#16283f);color:#dbe6f7;margin:54px 0 0;padding:44px 0;text-align:center}
+  .cta-band{background:linear-gradient(135deg,var(--blue-dark),#0e1b2d);color:#dbe6f7;margin:54px 0 0;padding:44px 0;text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .cta-band h2{color:#fff;margin:0 0 8px;font-size:1.7rem}
   .cta-band p{max-width:560px;margin:0 auto 22px}
   .cta-band .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -113,31 +244,34 @@
   ol.steps{margin:0;padding-left:22px}
   ol.steps li{margin-bottom:12px}
   ol.steps b{color:var(--ink)}
-  pre{background:#12161d;color:#e8eefc;border-radius:var(--radius);padding:18px 20px;overflow-x:auto;margin:0}
-  pre code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92rem;line-height:1.7}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code-inline-bg);padding:2px 6px;border-radius:6px;font-size:.88em;color:var(--ink)}
+  pre{background:var(--code-bg);color:#e8eefc;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;overflow-x:auto;margin:0}
+  pre code{background:none;padding:0;color:inherit;font-size:.92rem;line-height:1.7}
   .cmt{color:#7d8aa0}
+  .note-muted{color:var(--sub);font-size:.92rem}
 
-  .dl-row{display:flex;gap:16px;align-items:center;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;background:#fff}
+  .dl-row{display:flex;gap:16px;align-items:center;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;background:var(--surface)}
   .fmt{font-weight:900;font-size:.95rem;color:#fff;border-radius:9px;padding:10px 12px;min-width:118px;text-align:center}
-  .fmt.deb{background:var(--blue)} .fmt.rpm{background:#e0342b} .fmt.pkg{background:var(--purple)} .fmt.apk{background:#159a6c} .fmt.zip{background:#555}
+  .fmt.deb{background:#2568ef} .fmt.rpm{background:#e0342b} .fmt.pkg{background:#8c0ff7} .fmt.apk{background:#159a6c} .fmt.zip{background:#4b5563}
   .dl-row .info{flex:1}
   .dl-row .info b{color:var(--ink);display:block}
-  .dl-row .info span{font-size:.9rem;color:#555}
-  .dl-row code{display:block;margin-top:6px;background:var(--grey);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.88rem;word-break:break-all}
+  .dl-row .info span{font-size:.9rem;color:var(--sub)}
+  .dl-row code{display:block;margin-top:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.88rem;word-break:break-all;color:var(--ink)}
+  .dl-row code.inline-cmd{display:inline;margin-top:0;border:none;background:none;padding:0}
 
-  details{border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-bottom:10px;background:#fff}
+  details{border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-bottom:10px;background:var(--surface)}
   details summary{cursor:pointer;font-weight:700;color:var(--ink)}
-  details p{color:#555;margin:10px 0 4px}
+  details p{color:var(--sub);margin:10px 0 4px}
 
-  footer{background:var(--footer);color:#b9b9b9;margin-top:64px}
+  footer{background:var(--footer);color:#b9c0cc;margin-top:64px;border-top:1px solid var(--footer-border)}
   footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px;padding:44px 0 30px}
   footer h4{color:#fff;margin:0 0 12px;font-size:1rem}
-  footer a{color:#b9b9b9;text-decoration:none;display:block;padding:3px 0;font-size:.93rem}
+  footer a{color:#b9c0cc;text-decoration:none;display:block;padding:3px 0;font-size:.93rem}
   footer a:hover{color:#fff}
   footer .brand{color:#fff;font-weight:900;font-size:1.3rem}
   footer .brand b{color:var(--blue)}
   footer p{font-size:.92rem;margin:10px 0 0}
-  footer .bottom{border-top:1px solid #333;padding:16px 0 22px;font-size:.85rem;display:flex;gap:14px;flex-wrap:wrap}
+  footer .bottom{border-top:1px solid var(--footer-border);padding:16px 0 22px;font-size:.85rem;display:flex;gap:14px;flex-wrap:wrap}
   footer .bottom a{display:inline}
 
   @media (max-width:900px){
@@ -145,7 +279,10 @@
     .two{grid-template-columns:1fr}
     footer .cols{grid-template-columns:1fr 1fr}
     nav.main{display:none}
+    .header-tools{margin-left:auto}
     .dl-row{flex-wrap:wrap}
+    .quick .item{border-left:none;border-top:1px solid var(--line)}
+    .quick .item:first-child{border-top:none}
   }
 </style>
 </head>
@@ -162,7 +299,7 @@
   </div>
 </div>
 
-<header class="site">
+<header class="site" id="site-header">
   <div class="wrap">
     <a class="logo" href="#">
       <span style="font-size:1.9rem">🪟</span>
@@ -179,6 +316,13 @@
       <a href="#faq">FAQ</a>
       <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools_1.0.0_all.deb">⬇ Baixar v1.0.0</a>
     </nav>
+    <div class="header-tools">
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Alternar tema claro e escuro" title="Alternar tema claro/escuro">
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <span id="theme-label">Escuro</span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -316,7 +460,7 @@
         <pre><code><span class="cmt"># terminal também funciona, sem abrir a janela:</span>
 wintools --check    <span class="cmt"># status de cada componente</span>
 wintools --install  <span class="cmt"># instala/repara tudo</span></code></pre>
-        <p style="color:#555;font-size:.92rem">Em KDE/XFCE os scripts são instalados normalmente; os atalhos são definidos nas configurações do ambiente (há um botão para isso na aba “Como usar”).</p>
+        <p class="note-muted">Em KDE/XFCE os scripts são instalados normalmente; os atalhos são definidos nas configurações do ambiente (há um botão para isso na aba “Como usar”).</p>
       </div>
     </div>
   </section>
@@ -351,10 +495,10 @@ wintools --install  <span class="cmt"># instala/repara tudo</span></code></pre>
     </div>
     <div class="dl-row">
       <div class="fmt zip">.zip</div>
-      <div class="info"><b>Qualquer outra distro (código-fonte)</b><span>wintools.zip — descompacte e rode <code style="display:inline;border:none;background:none;padding:0">./abrir-wintools.sh</code></span></div>
+      <div class="info"><b>Qualquer outra distro (código-fonte)</b><span>wintools.zip — descompacte e rode <code class="inline-cmd">./abrir-wintools.sh</code></span></div>
       <a class="btn ghost small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools.zip">⬇ Baixar .zip</a>
     </div>
-    <p style="color:#555;font-size:.92rem">Prefere compilar? A pasta <code>packaging/</code> do repositório traz <code>PKGBUILD</code> (Arch), <code>APKBUILD</code> (Alpine), <code>wintools.spec</code> (Fedora) e o script <code>build-packages.py</code> que gera os quatro instaláveis.</p>
+    <p class="note-muted">Prefere compilar? A pasta <code>packaging/</code> do repositório traz <code>PKGBUILD</code> (Arch), <code>APKBUILD</code> (Alpine), <code>wintools.spec</code> (Fedora) e o script <code>build-packages.py</code> que gera os quatro instaláveis.</p>
   </section>
 
   <section id="faq">
@@ -418,6 +562,42 @@ wintools --install  <span class="cmt"># instala/repara tudo</span></code></pre>
     </div>
   </div>
 </footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("theme-toggle");
+    var sun = document.getElementById("theme-icon-sun");
+    var moon = document.getElementById("theme-icon-moon");
+    var label = document.getElementById("theme-label");
+    var header = document.getElementById("site-header");
+
+    function applyUI(theme) {
+      var isDark = theme === "dark";
+      root.setAttribute("data-theme", theme);
+      sun.style.display = isDark ? "block" : "none";
+      moon.style.display = isDark ? "none" : "block";
+      label.textContent = isDark ? "Claro" : "Escuro";
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.setAttribute("title", isDark ? "Mudar para tema claro" : "Mudar para tema escuro");
+    }
+
+    var current = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    applyUI(current);
+
+    btn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyUI(next);
+      try { localStorage.setItem("wintools-theme", next); } catch (e) {}
+    });
+
+    function onScroll() {
+      header.classList.toggle("scrolled", window.scrollY > 12);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  })();
+</script>
 
 </body>
 </html>

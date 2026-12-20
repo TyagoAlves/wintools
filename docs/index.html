@@ -6,8 +6,17 @@
 <title>WinTools: Win+H, Win+Shift+S e Win+V no seu Linux</title>
 <meta name="description" content="Ditado por voz (Win+H), print/recorte (Win+Shift+S), extrair texto da tela (Win+Shift+T) e histórico da área de transferência (Win+V) no Linux. Instaladores .deb, .rpm, pacman e .apk.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪟</text></svg>">
-<script src="https://tyagoalves.github.io/menu/menu.js?v=1"></script>
-<link rel="stylesheet" href="https://tyagoalves.github.io/assets/navbar.css?v=1">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("tyagoalves-theme") || localStorage.getItem("wintools-theme");
+      var theme = (saved === "light" || saved === "dark") ? saved : "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  })();
+</script>
 <style>
   :root,
   [data-theme="dark"]{
@@ -227,12 +236,11 @@
     pre{padding:14px;font-size:.84rem}
   }
 </style>
+<link rel="stylesheet" href="https://tyagoalves.github.io/style/style.css?v=1">
 </head>
 <body>
 
 <div id="site-navbar"></div>
-<script src="https://tyagoalves.github.io/assets/navbar.js?v=1" data-base="https://tyagoalves.github.io/" data-active="projetos"></script>
-
 <div class="wrap">
   <div class="crumbs"><a href="https://tyagoalves.github.io/">Início</a> / <a href="https://tyagoalves.github.io/#projetos">Projetos</a> / WinTools</div>
 
@@ -440,7 +448,8 @@ wintools --install  <span class="cmt"># instala/repara tudo</span></code></pre>
   </section>
 </div>
 
-<footer id="contato"></footer>
+<div id="site-footer"></div>
 
+<script src="https://tyagoalves.github.io/style/layout.js?v=1" data-active="projetos"></script>
 </body>
 </html>

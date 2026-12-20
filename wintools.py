@@ -256,11 +256,7 @@ disown || true
 '''
 
 OCR_SCRIPT = r'''#!/usr/bin/env python3
-# WinTools - seleciona area -> OCR -> clipboard (gerado automaticamente)
-import gi
-gi.require_version("Gio", "2.0")
-from gi.repository import Gio, GLib
-
+# WinTools - seleciona area (multi-monitor) -> OCR -> clipboard (gerado automaticamente)
 import os
 import shutil
 import subprocess
@@ -274,6 +270,13 @@ IFACE = "org.freedesktop.portal.Screenshot"
 REQUEST_IFACE = "org.freedesktop.portal.Request"
 
 
+def is_wayland():
+    sess = os.environ.get("XDG_SESSION_TYPE", "").lower()
+    if sess == "x11":
+        return False
+    return sess == "wayland" or bool(os.environ.get("WAYLAND_DISPLAY"))
+
+
 def notify(msg):
     try:
         subprocess.run(
@@ -282,6 +285,39 @@ def notify(msg):
         )
     except Exception:
         pass
+
+
+def copy_to_clipboard(text):
+    data = text.encode("utf-8")
+    if is_wayland():
+        cmds = (
+            ["wl-copy"],
+            ["xclip", "-selection", "clipboard"],
+            ["xsel", "-b", "-i"],
+        )
+    else:
+        cmds = (
+            ["xclip", "-selection", "clipboard"],
+            ["xsel", "-b", "-i"],
+            ["wl-copy"],
+        )
+    for cmd in cmds:
+        if not shutil.which(cmd[0]):
+            continue
+        try:
+            r = subprocess.run(
+                cmd,
+                input=data,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+                timeout=5,
+            )
+            if r.returncode == 0:
+                return True
+        except Exception:
+            continue
+    return False
 
 
 def ocr_file(image_path):
@@ -311,25 +347,22 @@ def ocr_file(image_path):
         notify("Falha no OCR (tesseract).")
         return False
 
-    with open(txt, "r", encoding="utf-8", errors="ignore") as fh:
-        text = fh.read().strip()
+    try:
+        with open(txt, "r", encoding="utf-8", errors="ignore") as fh:
+            text = fh.read().strip()
+    finally:
+        try:
+            os.remove(txt)
+        except OSError:
+            pass
+
     if not text:
         notify("Nenhum texto detectado na imagem.")
         return False
 
-    copied = False
-    try:
-        subprocess.run(["wl-copy"], input=text.encode("utf-8"), check=False, timeout=5)
-        copied = True
-    except Exception:
-        pass
-    if not copied:
-        try:
-            subprocess.run(["xclip", "-selection", "clipboard"],
-                           input=text.encode("utf-8"), check=False, timeout=5)
-            copied = True
-        except Exception:
-            pass
+    if not copy_to_clipboard(text):
+        notify("Texto reconhecido, mas falhou ao copiar para a area de transferencia.")
+        return False
 
     preview = text[:140].replace("\n", " ")
     notify("Texto copiado. Cole com Ctrl+V: " + preview)
@@ -337,23 +370,38 @@ def ocr_file(image_path):
 
 
 def try_clipboard_image(image_path):
-    try:
-        with open(image_path, "wb") as fh:
-            r = subprocess.run(["wl-paste", "--type", "image/png"], stdout=fh,
-                               stderr=subprocess.DEVNULL, check=False, timeout=5)
-        return r.returncode == 0 and os.path.getsize(image_path) > 0
-    except Exception:
-        return False
+    if is_wayland():
+        cmds = (
+            ["wl-paste", "--type", "image/png"],
+            ["xclip", "-selection", "clipboard", "-t", "image/png", "-o"],
+        )
+    else:
+        cmds = (
+            ["xclip", "-selection", "clipboard", "-t", "image/png", "-o"],
+            ["wl-paste", "--type", "image/png"],
+        )
+    for cmd in cmds:
+        if not shutil.which(cmd[0]):
+            continue
+        try:
+            with open(image_path, "wb") as fh:
+                r = subprocess.run(cmd, stdout=fh, stderr=subprocess.DEVNULL,
+                                   check=False, timeout=5)
+            if r.returncode == 0 and os.path.getsize(image_path) > 0:
+                return True
+        except Exception:
+            continue
+    return False
 
 
-def main():
-    tmp_dir = tempfile.mkdtemp(prefix="wintools-portal-", dir="/tmp")
-    image_path = os.path.join(tmp_dir, "selection.png")
-    notify("Selecione a area com o texto (como no print).")
+def capture_via_portal(image_path):
+    import gi
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio, GLib
 
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     loop = GLib.MainLoop()
-    result = {"uri": None}
+    result = {"uri": None, "code": None}
     token = "ocr_%d_%d" % (int(time.time() * 1000), os.getpid())
 
     options = GLib.Variant("a{sv}", {
@@ -364,6 +412,7 @@ def main():
     def on_response(conn, sender, obj_path, iface, signal, params, *user_data):
         try:
             code, results = params.unpack()
+            result["code"] = code
             if code == 0 and "uri" in results:
                 value = results["uri"]
                 result["uri"] = (value.get_string() if hasattr(value, "get_string")
@@ -372,45 +421,350 @@ def main():
             pass
         loop.quit()
 
-    try:
-        res = bus.call_sync(
-            DEST, PATH, IFACE, "Screenshot",
-            GLib.Variant("(sa{sv})", ("", options)),
-            GLib.VariantType("(o)"), Gio.DBusCallFlags.NONE, -1, None,
-        )
-        handle = res.unpack()[0]
-        bus.signal_subscribe(
-            DEST, REQUEST_IFACE, "Response", handle, None,
-            Gio.DBusSignalFlags.NONE, on_response,
-        )
-        GLib.timeout_add(60000, loop.quit)
-        loop.run()
-    except Exception as exc:
-        notify("Nao foi possivel abrir a selecao: " + str(exc))
-        if try_clipboard_image(image_path):
-            ocr_file(image_path)
-        shutil.rmtree(tmp_dir, ignore_errors=True)
-        return 1
+    res = bus.call_sync(
+        DEST, PATH, IFACE, "Screenshot",
+        GLib.Variant("(sa{sv})", ("", options)),
+        GLib.VariantType("(o)"), Gio.DBusCallFlags.NONE, -1, None,
+    )
+    handle = res.unpack()[0]
+    bus.signal_subscribe(
+        DEST, REQUEST_IFACE, "Response", handle, None,
+        Gio.DBusSignalFlags.NONE, on_response,
+    )
+    GLib.timeout_add(60000, loop.quit)
+    loop.run()
 
     uri = result["uri"]
     if uri:
-        try:
-            src = GLib.filename_from_uri(uri)[0]
-            shutil.copyfile(src, image_path)
-        except Exception as exc:
-            notify("Falha ao abrir a captura: " + str(exc))
+        src = GLib.filename_from_uri(uri)[0]
+        shutil.copyfile(src, image_path)
+        return True
+    return False
 
-    if not os.path.isfile(image_path) or os.path.getsize(image_path) == 0:
-        if try_clipboard_image(image_path):
-            notify("Usei a imagem que ja estava na area de transferencia.")
+
+def capture_full_desktop_x11(full_path):
+    for cmd in (
+        ["gnome-screenshot", "-f", full_path],
+        ["scrot", full_path],
+        ["import", "-window", "root", full_path],
+    ):
+        if not shutil.which(cmd[0]):
+            continue
+        try:
+            r = subprocess.run(cmd, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, check=False, timeout=20)
+            if r.returncode == 0 and os.path.isfile(full_path) and os.path.getsize(full_path) > 0:
+                return True
+        except Exception:
+            continue
+
+    try:
+        import gi
+        gi.require_version("Gdk", "3.0")
+        from gi.repository import Gdk
+        screen = Gdk.Screen.get_default()
+        root = screen.get_root_window() if screen is not None else None
+        if root is not None:
+            pb = Gdk.pixbuf_get_from_window(root, 0, 0, root.get_width(), root.get_height())
+            if pb is not None:
+                pb.savev(full_path, "png", [], [])
+                return os.path.isfile(full_path) and os.path.getsize(full_path) > 0
+    except Exception:
+        pass
+    return False
+
+
+def capture_via_x11_multimonitor(image_path, tmp_dir):
+    import cairo
+    import gi
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("Gdk", "3.0")
+    gi.require_version("GdkPixbuf", "2.0")
+    from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
+
+    full_path = os.path.join(tmp_dir, "full.png")
+    if not capture_full_desktop_x11(full_path):
+        return False
+
+    full_pb = GdkPixbuf.Pixbuf.new_from_file(full_path)
+    img_w = full_pb.get_width()
+    img_h = full_pb.get_height()
+
+    display = Gdk.Display.get_default()
+    if display is None:
+        return False
+
+    monitors = []
+    n_mon = display.get_n_monitors()
+    for i in range(n_mon):
+        mon = display.get_monitor(i)
+        geom = mon.get_geometry()
+        monitors.append((i, geom.x, geom.y, geom.width, geom.height))
+
+    if not monitors:
+        screen = Gdk.Screen.get_default()
+        root = screen.get_root_window()
+        monitors.append((0, 0, 0, root.get_width(), root.get_height()))
+
+    min_x = min(m[1] for m in monitors)
+    min_y = min(m[2] for m in monitors)
+    max_x = max(m[1] + m[3] for m in monitors)
+    max_y = max(m[2] + m[4] for m in monitors)
+    total_w = max(1, max_x - min_x)
+    total_h = max(1, max_y - min_y)
+    scale_x = img_w / float(total_w)
+    scale_y = img_h / float(total_h)
+
+    state = {
+        "start": None,
+        "end": None,
+        "cancelled": False,
+        "done": False,
+        "windows": [],
+        "grabbed_seat": None,
+    }
+
+    def finish(cancelled=False):
+        if state["done"]:
+            return
+        state["done"] = True
+        state["cancelled"] = cancelled
+        seat = state.get("grabbed_seat")
+        if seat is not None:
+            try:
+                seat.ungrab()
+            except Exception:
+                pass
+        for win in state["windows"]:
+            try:
+                win.hide()
+                win.destroy()
+            except Exception:
+                pass
+        Gtk.main_quit()
+
+    def redraw_all():
+        for win in state["windows"]:
+            win.queue_draw()
+
+    class MonitorOverlay(Gtk.Window):
+        def __init__(self, idx, gx, gy, gw, gh, mon_pb):
+            super().__init__(type=Gtk.WindowType.POPUP)
+            self.idx = idx
+            self.gx = gx
+            self.gy = gy
+            self.gw = gw
+            self.gh = gh
+            self.mon_pb = mon_pb
+
+            self.set_decorated(False)
+            self.set_app_paintable(True)
+            self.set_keep_above(True)
+            self.set_accept_focus(True)
+            self.set_default_size(gw, gh)
+            self.set_size_request(gw, gh)
+            self.move(gx, gy)
+            self.resize(gw, gh)
+
+            self.add_events(
+                Gdk.EventMask.BUTTON_PRESS_MASK
+                | Gdk.EventMask.BUTTON_RELEASE_MASK
+                | Gdk.EventMask.POINTER_MOTION_MASK
+                | Gdk.EventMask.KEY_PRESS_MASK
+            )
+            self.connect("realize", self.on_realize)
+            self.connect("draw", self.on_draw)
+            self.connect("button-press-event", self.on_press)
+            self.connect("motion-notify-event", self.on_motion)
+            self.connect("button-release-event", self.on_release)
+            self.connect("key-press-event", self.on_key)
+
+        def on_realize(self, widget):
+            gdk_win = widget.get_window()
+            if gdk_win is not None:
+                try:
+                    cursor = Gdk.Cursor.new_for_display(display, Gdk.CursorType.CROSSHAIR)
+                except Exception:
+                    cursor = Gdk.Cursor(Gdk.CursorType.CROSSHAIR)
+                gdk_win.set_cursor(cursor)
+
+        def on_draw(self, widget, cr):
+            if self.mon_pb is not None:
+                Gdk.cairo_set_source_pixbuf(cr, self.mon_pb, 0, 0)
+                cr.paint()
+
+            cr.save()
+            cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+            cr.rectangle(0, 0, self.gw, self.gh)
+
+            sel = None
+            if state["start"] is not None and state["end"] is not None:
+                gx1 = min(state["start"][0], state["end"][0])
+                gy1 = min(state["start"][1], state["end"][1])
+                gx2 = max(state["start"][0], state["end"][0])
+                gy2 = max(state["start"][1], state["end"][1])
+                lx1 = max(0.0, gx1 - self.gx)
+                ly1 = max(0.0, gy1 - self.gy)
+                lx2 = min(float(self.gw), gx2 - self.gx)
+                ly2 = min(float(self.gh), gy2 - self.gy)
+                if lx2 > lx1 and ly2 > ly1:
+                    sel = (lx1, ly1, lx2 - lx1, ly2 - ly1, int(gx2 - gx1), int(gy2 - gy1))
+                    cr.rectangle(lx1, ly1, lx2 - lx1, ly2 - ly1)
+
+            cr.set_source_rgba(0.0, 0.0, 0.0, 0.45)
+            cr.fill()
+            cr.restore()
+
+            if sel is not None:
+                lx, ly, lw, lh, total_sw, total_sh = sel
+                cr.set_source_rgba(0.23, 0.51, 0.96, 0.98)
+                cr.set_line_width(2.0)
+                cr.rectangle(lx + 1, ly + 1, max(1.0, lw - 2), max(1.0, lh - 2))
+                cr.stroke()
+
+                label = "%d x %d" % (total_sw, total_sh)
+                cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+                cr.set_font_size(12.0)
+                ext = cr.text_extents(label)
+                pad_x, pad_y = 8.0, 4.0
+                bw = ext.width + pad_x * 2
+                bh = ext.height + pad_y * 2
+                bx = max(4.0, min(self.gw - bw - 4.0, lx))
+                by = ly - bh - 6.0 if ly - bh - 6.0 >= 4.0 else ly + 6.0
+                cr.set_source_rgba(0.06, 0.08, 0.12, 0.88)
+                cr.rectangle(bx, by, bw, bh)
+                cr.fill()
+                cr.set_source_rgba(0.95, 0.97, 1.0, 0.98)
+                cr.move_to(bx + pad_x, by + bh - pad_y - 1.0)
+                cr.show_text(label)
+            return False
+
+        def on_press(self, widget, event):
+            if event.button == 3:
+                finish(cancelled=True)
+                return True
+            if event.button == 1:
+                pt = (float(event.x_root), float(event.y_root))
+                state["start"] = pt
+                state["end"] = pt
+                redraw_all()
+                return True
+            return False
+
+        def on_motion(self, widget, event):
+            if state["start"] is not None:
+                state["end"] = (float(event.x_root), float(event.y_root))
+                redraw_all()
+                return True
+            return False
+
+        def on_release(self, widget, event):
+            if event.button == 1 and state["start"] is not None:
+                state["end"] = (float(event.x_root), float(event.y_root))
+                finish(cancelled=False)
+                return True
+            return False
+
+        def on_key(self, widget, event):
+            if event.keyval == Gdk.KEY_Escape:
+                finish(cancelled=True)
+                return True
+            return False
+
+    for idx, gx, gy, gw, gh in monitors:
+        px = max(0, min(img_w - 1, int(round((gx - min_x) * scale_x))))
+        py = max(0, min(img_h - 1, int(round((gy - min_y) * scale_y))))
+        pw = max(1, min(img_w - px, int(round(gw * scale_x))))
+        ph = max(1, min(img_h - py, int(round(gh * scale_y))))
+        mon_pb = full_pb.new_subpixbuf(px, py, pw, ph)
+        if pw != gw or ph != gh:
+            mon_pb = mon_pb.scale_simple(gw, gh, GdkPixbuf.InterpType.BILINEAR)
+        win = MonitorOverlay(idx, gx, gy, gw, gh, mon_pb)
+        state["windows"].append(win)
+        win.show_all()
+        win.move(gx, gy)
+        win.resize(gw, gh)
+
+    def grab_keyboard():
+        try:
+            seat = display.get_default_seat()
+            if seat is not None and state["windows"]:
+                gdk_win = state["windows"][0].get_window()
+                if gdk_win is not None:
+                    seat.grab(gdk_win, Gdk.SeatCapabilities.KEYBOARD, False, None, None, None)
+                    state["grabbed_seat"] = seat
+        except Exception:
+            pass
+        return False
+
+    GLib.idle_add(grab_keyboard)
+    GLib.timeout_add(120000, lambda: (finish(cancelled=True), False)[1])
+    Gtk.main()
+
+    if state["cancelled"]:
+        return "cancelled"
+    if state["start"] is None or state["end"] is None:
+        return "cancelled"
+
+    gx1 = min(state["start"][0], state["end"][0])
+    gy1 = min(state["start"][1], state["end"][1])
+    gx2 = max(state["start"][0], state["end"][0])
+    gy2 = max(state["start"][1], state["end"][1])
+    if (gx2 - gx1) < 5 or (gy2 - gy1) < 5:
+        return "cancelled"
+
+    px1 = max(0, min(img_w - 1, int(round((gx1 - min_x) * scale_x))))
+    py1 = max(0, min(img_h - 1, int(round((gy1 - min_y) * scale_y))))
+    px2 = max(px1 + 1, min(img_w, int(round((gx2 - min_x) * scale_x))))
+    py2 = max(py1 + 1, min(img_h, int(round((gy2 - min_y) * scale_y))))
+
+    sub = full_pb.new_subpixbuf(px1, py1, px2 - px1, py2 - py1)
+    if sub.get_height() < 100 or sub.get_width() < 200:
+        sub = sub.scale_simple(
+            sub.get_width() * 2,
+            sub.get_height() * 2,
+            GdkPixbuf.InterpType.BILINEAR,
+        )
+    sub.savev(image_path, "png", [], [])
+    return os.path.isfile(image_path) and os.path.getsize(image_path) > 0
+
+
+def main():
+    tmp_dir = tempfile.mkdtemp(prefix="wintools-ocr-", dir="/tmp")
+    image_path = os.path.join(tmp_dir, "selection.png")
+    try:
+        captured = False
+        if is_wayland():
+            notify("Selecione a area com o texto em qualquer monitor (ESC cancela).")
+            try:
+                captured = capture_via_portal(image_path)
+            except Exception as exc:
+                notify("Nao foi possivel abrir a selecao: " + str(exc))
         else:
-            notify("Captura cancelada. Use Win+Shift+S para recortar e depois Win+Shift+T.")
-            shutil.rmtree(tmp_dir, ignore_errors=True)
+            try:
+                captured = capture_via_x11_multimonitor(image_path, tmp_dir)
+            except Exception as exc:
+                notify("Erro no seletor multi-monitor: " + str(exc))
+                try:
+                    captured = capture_via_portal(image_path)
+                except Exception:
+                    captured = False
+
+        if captured == "cancelled":
+            notify("Captura cancelada.")
             return 0
 
-    ocr_file(image_path)
-    shutil.rmtree(tmp_dir, ignore_errors=True)
-    return 0
+        if not captured or not os.path.isfile(image_path) or os.path.getsize(image_path) == 0:
+            if try_clipboard_image(image_path):
+                notify("Usei a imagem que ja estava na area de transferencia.")
+            else:
+                notify("Captura cancelada.")
+                return 0
+
+        ocr_file(image_path)
+        return 0
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":

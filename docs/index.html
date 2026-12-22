@@ -285,7 +285,7 @@
     transition:box-shadow .2s ease, border-color .2s ease;
   }
   .post:hover{border-color:rgba(59,130,246,.35)}
-  .post img.thumb{width:100%;height:150px;object-fit:cover;display:block;border-bottom:1px solid var(--line)}
+  .post img.thumb{width:100%;height:175px;object-fit:cover;object-position:center;background:#0f131a;display:block;border-bottom:1px solid var(--line)}
   .post .in{padding:15px 16px 16px}
   .post .cat{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;display:block}
   .post h3{margin:6px 0 6px;font-size:1.02rem;color:var(--ink);line-height:1.35}
@@ -486,7 +486,7 @@
         <div class="quick-item"><span class="ic">🎤</span><b><kbd>Win</kbd>+<kbd>H</kbd> — Ditado</b><p>Janela flutuante com <code>faster-whisper</code> offline em PT-BR e pontuação automática.</p></div>
         <div class="quick-item"><span class="ic">🖼️</span><b><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> — Captura</b><p>Barra estilo Windows 11 com 5 modos (retangular, janela, tela, livre e OCR).</p></div>
         <div class="quick-item"><span class="ic">🔤</span><b><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> — OCR interativo</b><p>Selecione palavra por palavra na tela e cole com <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p></div>
-        <div class="quick-item"><span class="ic">🗂️</span><b><kbd>Win</kbd>+<kbd>V</kbd> — Histórico nativo</b><p>Painel flutuante estilo Windows 11 com textos, imagens, fixar e colagem automática.</p></div>
+        <div class="quick-item"><span class="ic">🗂️</span><b><kbd>Win</kbd>+<kbd>V</kbd> — Histórico e emojis</b><p>Painel nativo arrastável com tema claro/escuro automático, abas de emojis/símbolos, textos e imagens.</p></div>
       </div>
 
       <section id="recursos">
@@ -494,7 +494,7 @@
         <p class="sec-sub">Quatro atalhos prontos para o dia a dia — sem conta na nuvem e com ditado offline em português.</p>
         <div class="cards">
           <article class="post" id="recursos-ditado">
-            <img class="thumb" src="screenshots/01-painel.png" alt="Painel do WinTools">
+            <img class="thumb" src="screenshots/04-win-h.png" alt="Janela flutuante do ditado por voz Win+H">
             <div class="in">
               <span class="cat" style="color:var(--purple)">Ditado · Win+H</span>
               <h3>Fale e o texto aparece onde o cursor estiver</h3>
@@ -502,7 +502,7 @@
             </div>
           </article>
           <article class="post" id="recursos-print">
-            <img class="thumb" src="screenshots/02-como-usar.png" alt="Aba Como usar do WinTools">
+            <img class="thumb" src="screenshots/05-win-shift-s.png" alt="Barra de captura estilo Windows 11 Win+Shift+S">
             <div class="in">
               <span class="cat" style="color:var(--red)">Print · Win+Shift+S</span>
               <h3>Recortar e anotar, como no Windows</h3>
@@ -510,7 +510,7 @@
             </div>
           </article>
           <article class="post" id="recursos-ocr">
-            <img class="thumb" src="screenshots/02-como-usar.png" alt="Aba Como usar do WinTools">
+            <img class="thumb" src="screenshots/02-como-usar.png" alt="Aba Como usar do WinTools com instruções do OCR">
             <div class="in">
               <span class="cat" style="color:var(--green)">OCR · Win+Shift+T</span>
               <h3>Da imagem direto para o texto copiado</h3>
@@ -518,11 +518,11 @@
             </div>
           </article>
           <article class="post" id="recursos-historico">
-            <img class="thumb" src="screenshots/03-sobre.png" alt="Aba Sobre do WinTools">
+            <img class="thumb" src="screenshots/06-win-v.png" alt="Painel flutuante nativo Win+V com abas offline e tema escuro automático">
             <div class="in">
               <span class="cat" style="color:var(--blue)">Histórico · Win+V</span>
               <h3>Histórico nativo estilo Windows 11 (sem CopyQ)</h3>
-              <p>Novo painel flutuante em GTK3 + Cairo: textos e imagens com miniaturas, até 25 itens recentes + fixados com alfinete (preservados em “Limpar tudo”), menu <code>⋯</code>, atalhos (<kbd>↑</kbd>/<kbd>↓</kbd>, <kbd>Enter</kbd>, <kbd>Delete</kbd>, <kbd>Esc</kbd>), colagem automática na janela anterior (inclusive <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> em terminais) e proteção contra senhas.</p>
+              <p>Novo painel flutuante arrastável em GTK3 + Cairo que acompanha o tema claro/escuro do sistema: abas offline de <b>Emojis</b>, <b>Kaomojis</b> e <b>Símbolos</b> + textos e imagens com miniaturas, até 25 itens recentes + fixados com alfinete (“Limpar tudo”), menu <code>⋯</code>, colagem automática e proteção contra senhas.</p>
             </div>
           </article>
         </div>
@@ -532,16 +532,28 @@
         <div class="sec-head"><h2>Telas<span class="dot">.</span></h2><a href="https://github.com/TyagoAlves/wintools">Ver no GitHub →</a></div>
         <div class="cards three">
           <figure class="post">
-            <img class="thumb" src="screenshots/01-painel.png" alt="Painel principal do WinTools">
-            <div class="in"><h3>Painel</h3><p>Verificar, Instalar/Reparar, testar o microfone e acompanhar o log ao vivo, item por item.</p></div>
+            <img class="thumb" src="screenshots/04-win-h.png" alt="Widget flutuante do ditado por voz Win+H">
+            <div class="in"><h3>Win+H · Ditado</h3><p>Microfone animado com halo reativo à voz e modelos Whisper offline (Base, Small e Turbo).</p></div>
           </figure>
           <figure class="post">
-            <img class="thumb" src="screenshots/02-como-usar.png" alt="Aba Como usar do WinTools">
-            <div class="in"><h3>Como usar</h3><p>O passo a passo dos atalhos dentro do próprio app — nada de vídeo longo para aprender.</p></div>
+            <img class="thumb" src="screenshots/05-win-shift-s.png" alt="Barra flutuante de captura Win+Shift+S">
+            <div class="in"><h3>Win+Shift+S · Captura</h3><p>5 modos de recorte com selo de dimensões e proporção ao vivo sobre o monitor ativo.</p></div>
           </figure>
           <figure class="post">
-            <img class="thumb" src="screenshots/03-sobre.png" alt="Aba Sobre do WinTools">
-            <div class="in"><h3>Sobre</h3><p>Mostra o ambiente detectado, os componentes usados e o suporte a <code>apt</code>, <code>dnf</code>, <code>pacman</code>, <code>.apk</code> e execução direta.</p></div>
+            <img class="thumb" src="screenshots/06-win-v.png" alt="Painel flutuante Win+V">
+            <div class="in"><h3>Win+V · Histórico</h3><p>Abas de Emojis, Kaomojis, Símbolos e Área de transferência com tema claro/escuro automático.</p></div>
+          </figure>
+          <figure class="post">
+            <img class="thumb" src="screenshots/01-painel.png" alt="Painel principal do WinTools v2.0.0">
+            <div class="in"><h3>Painel</h3><p>Verificar, Instalar/Reparar, testar o microfone e acompanhar os 21 itens e o log ao vivo.</p></div>
+          </figure>
+          <figure class="post">
+            <img class="thumb" src="screenshots/02-como-usar.png" alt="Aba Como usar do WinTools v2.0.0">
+            <div class="in"><h3>Como usar</h3><p>Passo a passo com rolagem confortável que cabe em qualquer resolução de tela.</p></div>
+          </figure>
+          <figure class="post">
+            <img class="thumb" src="screenshots/03-sobre.png" alt="Aba Sobre do WinTools v2.0.0">
+            <div class="in"><h3>Sobre</h3><p>Mostra a versão 2.0.0, os componentes nativos e o suporte a <code>apt</code>, <code>dnf</code>, <code>pacman</code> e <code>.apk</code>.</p></div>
           </figure>
         </div>
       </section>
@@ -596,6 +608,7 @@ python3 wintools.py --version</code></pre>
                 <tr><td><b>Win+Shift+S</b> (Captura)</td><td><kbd>4</kbd>/<kbd>L</kbd> · <kbd>5</kbd>/<kbd>T</kbd></td><td>Recorte livre (PNG transparente) ou extrator de texto (OCR)</td></tr>
                 <tr><td><b>Win+Shift+T</b> (OCR)</td><td>Arrastar / “Ler esta tela”</td><td>Reconhece texto PT+EN e libera seleção palavra por palavra</td></tr>
                 <tr><td><b>Win+Shift+T</b> (OCR)</td><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>Copia o texto selecionado (opção de remover quebras de linha) ou cancela</td></tr>
+                <tr><td><b>Win+V</b> (Histórico)</td><td>Abas no topo / barra superior</td><td>Alterna entre Emojis, Kaomojis, Símbolos e Histórico; arrasta a janela e segue tema claro/escuro</td></tr>
                 <tr><td><b>Win+V</b> (Histórico)</td><td><kbd>↑</kbd> / <kbd>↓</kbd> / <kbd>Tab</kbd></td><td>Navega entre os cards do histórico</td></tr>
                 <tr><td><b>Win+V</b> (Histórico)</td><td>Clique / <kbd>Enter</kbd></td><td>Cola automaticamente na janela ativa anterior (<code>Ctrl+Shift+V</code> em terminais modernos)</td></tr>
                 <tr><td><b>Win+V</b> (Histórico)</td><td><kbd>Delete</kbd> / <kbd>BackSpace</kbd></td><td>Exclui o item selecionado (remove também o <code>.png</code> associado)</td></tr>

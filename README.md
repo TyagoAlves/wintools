@@ -28,7 +28,7 @@ Um instalador/configurador **gráfico** que transforma memórias musculares do W
 | **Win + H** | Ditado | Janela flutuante estilo Windows 11 com microfone animado; ditado em tempo real frase a frase (`faster-whisper` offline + Silero VAD, modelos `Base`/`Small`/`Turbo` em PT-BR com pontuação e acentuação automáticas e pausa automática do histórico `Win+V`) |
 | **Win + Shift + S** | Recortar e anotar | Barra de captura estilo Windows 11 multi-monitor (`1/R` Retangular com dimensões/proporção, `2/W` Janela, `3/F` Tela inteira, `4/L` Recorte livre com fundo transparente e `5/T` Extrator de texto OCR interativo); salva em `Imagens/Capturas de tela` e copia automaticamente; `Print` continua abrindo a captura nativa |
 | **Win + Shift + T** | — (atalho extra) | Abre direto o Extrator de texto interativo (OCR `Tesseract` PT + EN multi-monitor no X11, seleção palavra por palavra ou **"Ler esta tela"**) |
-| **Win + V** | Histórico da área de transferência | Painel flutuante nativo estilo Windows 11 em GTK3 + Cairo (**sem CopyQ**): textos e imagens com miniaturas, até 25 itens recentes + itens fixados (alfinete) que sobrevivem a **Limpar tudo**, menu `⋯`, navegação por teclado (`↑`/`↓`, `Enter`, `Delete`, `Esc`), colagem automática na janela anterior e proteção para senhas (`passwordManagerHint`) |
+| **Win + V** | Histórico da área de transferência | Painel flutuante nativo estilo Windows 11 em GTK3 + Cairo (**sem CopyQ**): abas offline de **Emojis**, **Kaomojis (`;-)` )** e **Símbolos (`%&Δ+`)** + **Área de transferência** (textos e imagens com miniaturas, 25 recentes + fixados com alfinete preservados em **Limpar tudo**, menu `⋯`, arraste livre com o mouse, tema claro/escuro automático do sistema, teclado `↑`/`↓`/`Enter`/`Delete`/`Esc`, colagem automática e proteção contra senhas `passwordManagerHint`) |
 
 Tudo **offline e local**: áudio, capturas e histórico não saem do seu computador.
 
@@ -36,7 +36,7 @@ Tudo **offline e local**: áudio, capturas e histórico não saem do seu computa
 
 ## 🚀 Novidades da v2.0.0
 
-- **Histórico `Win+V` nativo (substitui o CopyQ):** janela flutuante clara estilo Windows 11 em GTK3 + Cairo com sombra suave, textos e miniaturas PNG, fixar/desafixar com alfinete azul, menu `⋯`, botão **Limpar tudo**, persistência em `~/.local/share/wintools/clipboard/`, colagem automática (incluindo `Ctrl+Shift+V` em terminais modernos), pausa automática durante o ditado `Win+H` e proteção contra captura de senhas (`passwordManagerHint`).
+- **Histórico `Win+V` nativo (substitui o CopyQ):** janela flutuante estilo Windows 11 em GTK3 + Cairo que **acompanha automaticamente o tema claro/escuro do sistema**, pode ser **arrastada livremente pela barra superior** e respeita os limites do monitor. Inclui abas offline de **Emojis**, **Kaomojis (`;-)` )** e **Símbolos (`%&Δ+`)** além da **Área de transferência** (textos e miniaturas PNG, fixar/desafixar com alfinete, menu `⋯`, botão **Limpar tudo**, persistência em `~/.local/share/wintools/clipboard/`, colagem automática com `Ctrl+Shift+V` em terminais modernos, pausa automática durante o ditado `Win+H` e proteção contra captura de senhas `passwordManagerHint`).
 - **Ditado `Win+H` com `faster-whisper` offline:** substitui o antigo `nerd-dictation` + VOSK por `faster-whisper` + Silero VAD com janela flutuante estilo Windows 11, microfone reativo à voz, pontuação automática e troca rápida entre os modelos `Base` (~145 MB), `Small` (~484 MB) e `Turbo` (~1,6 GB) pelo botão `⚙`.
 - **Barra de captura `Win+Shift+S` estilo Windows 11:** captura multi-monitor com 5 modos (`Retangular`, `Janela`, `Tela inteira`, `Recorte livre` e `OCR interativo`), cópia imediata para a área de transferência e salvamento em `Imagens/Capturas de tela`.
 - **Extrator OCR `Win+Shift+T` interativo:** seleção palavra por palavra, opção de remover quebras de linha, botão **"Ler esta tela"** e cópia direta via `xclip`/`wl-copy`.
@@ -58,6 +58,8 @@ Tudo **offline e local**: áudio, capturas e histórico não saem do seu computa
 | **Win+Shift+S** (Captura) | `5` / `T` | Extrator de texto (OCR interativo) |
 | **Win+Shift+T** (OCR) | Arrastar / **Ler esta tela** | Reconhece texto com Tesseract PT+EN e permite selecionar palavras |
 | **Win+Shift+T** (OCR) | `Ctrl+C` / `Enter` / `Esc` | Copia o texto selecionado ou cancela |
+| **Win+V** (Histórico) | Abas no topo | Alterna entre **Emojis**, **Kaomojis (`;-)` )**, **Símbolos (`%&Δ+`)** e **Área de transferência** (100% offline) |
+| **Win+V** (Histórico) | Barra superior / área livre | Arrasta livremente a janela com o mouse (acompanha tema claro/escuro do sistema) |
 | **Win+V** (Histórico) | `↑` / `↓` / `Tab` | Navega entre os cards do histórico |
 | **Win+V** (Histórico) | Clique / `Enter` | Cola automaticamente o item na janela ativa anterior |
 | **Win+V** (Histórico) | `Delete` / `BackSpace` | Exclui o item selecionado (remove também o `.png`, se houver) |
@@ -66,18 +68,28 @@ Tudo **offline e local**: áudio, capturas e histórico não saem do seu computa
 
 ---
 
-## 📸 Tela do programa
+## 📸 Telas da v2.0.0
 
-### Painel — verifique, instale e repare
+### Painéis flutuantes (Win+H, Win+Shift+S e Win+V)
 
+#### Ditado por voz offline — `Win+H`
+![Janela flutuante do ditado por voz Win+H](screenshots/04-win-h.png)
+
+#### Barra de captura estilo Windows 11 — `Win+Shift+S`
+![Barra de captura Win+Shift+S com seleção retangular](screenshots/05-win-shift-s.png)
+
+#### Histórico, Emojis, Kaomojis e Símbolos — `Win+V`
+![Painel flutuante Win+V com abas offline e tema automático](screenshots/06-win-v.png)
+
+### Instalador WinTools
+
+#### Painel — verifique, instale e repare
 ![Painel do WinTools com status dos componentes](screenshots/01-painel.png)
 
-### Como usar
-
+#### Como usar
 ![Aba Como usar do WinTools](screenshots/02-como-usar.png)
 
-### Sobre
-
+#### Sobre
 ![Aba Sobre do WinTools](screenshots/03-sobre.png)
 
 ---

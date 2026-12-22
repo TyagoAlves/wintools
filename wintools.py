@@ -164,7 +164,7 @@ PACKAGES: dict[str, dict[str, list[str]]] = {
 
 FEATURES = {
     "dictation": "Ditado (Win+H)",
-    "ocr": "OCR da tela (Win+Shift+T)",
+    "ocr": "Captura e OCR (Win+Shift+S / Win+Shift+T)",
     "clipboard": "Histórico (Win+V)",
 }
 
@@ -3355,6 +3355,41 @@ MODERN_TERMINALS = (
 )
 LEGACY_TERMINALS = ("xterm", "urxvt", "rxvt", "st-256color")
 
+EMOJIS = [
+    "😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂",
+    "🙂", "😉", "😊", "😇", "🥰", "😍", "🤩", "😘",
+    "😋", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🥳",
+    "😏", "😒", "😔", "😴", "🤯", "😳", "🥺", "😢",
+    "😭", "😤", "😠", "🤔", "🤫", "🤭", "🫡", "🤗",
+    "👍", "👎", "👏", "🙌", "🤝", "🙏", "✌️", "🤞",
+    "👌", "🤌", "💪", "👋", "🫶", "❤️", "🧡", "💛",
+    "💚", "💙", "💜", "🖤", "🤍", "🔥", "✨", "⭐",
+    "🌟", "⚡", "💯", "🎉", "🎊", "🚀", "💡", "📌",
+    "📎", "📝", "📁", "📂", "💻", "🖥️", "⌨️", "🖱️",
+    "🐧", "🪟", "🔍", "⚙️", "🔒", "🔑", "✅", "❌",
+    "⚠️", "ℹ️", "❓", "❗", "⏰", "📅", "☕", "🎯",
+]
+
+KAOMOJIS = [
+    r"¯\_(ツ)_/¯", "(╯°□°)╯︵ ┻━┻", "┬─┬ ノ( ゜-゜ノ)", "(づ｡◕‿‿◕｡)づ",
+    "ʕ•ᴥ•ʔ", "(☞ﾟヮﾟ)☞", "☜(ﾟヮﾟ☜)", "ಠ_ಠ",
+    "(✿◠‿◠)", "(ง •̀_•́)ง", "(¬_¬)", "(•_•)",
+    "(>‿◠)✌", "(^‿^)", "(ಥ_ಥ)", "(°o°)",
+    "(づ￣ ³￣)づ", "ヾ(⌐■_■)ノ♪", "(｡♥‿♥｡)", "(ᵔᴥᵔ)",
+    "UwU", "OwO", "(・∀・)", "٩(◕‿◕｡)۶",
+]
+
+SYMBOLS = [
+    "R$", "€", "£", "¥", "¢", "₿", "%", "‰",
+    "±", "×", "÷", "≠", "≈", "≤", "≥", "∞",
+    "√", "π", "Δ", "Σ", "Ω", "μ", "α", "β",
+    "←", "↑", "→", "↓", "↔", "↕", "⇐", "⇒",
+    "⇑", "⇓", "⇔", "↩", "↪", "↻", "↺", "↗",
+    "—", "–", "…", "«", "»", "•", "·", "°",
+    "©", "®", "™", "§", "¶", "†", "‡", "✓",
+    "✔", "✕", "✖", "★", "☆", "♥", "♦", "♣",
+]
+
 WIN_CSS = b"""
 window.wintools-clip-win,
 window.wintools-clip-win > box {
@@ -3367,7 +3402,13 @@ window.wintools-clip-win > box {
     background-image: none;
 }
 
-.clip-title {
+.clip-drag-area {
+    background-color: transparent;
+    background-image: none;
+}
+
+/* ---- Tema Claro (Windows 11 Light) ---- */
+.theme-light .clip-title {
     color: #1f1f1f;
     font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
     font-size: 14.5px;
@@ -3375,7 +3416,14 @@ window.wintools-clip-win > box {
     background-image: none;
 }
 
-.clip-clear-btn {
+.theme-light .clip-section-title {
+    color: #1f1f1f;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.theme-light .clip-clear-btn {
     background-color: #fbfbfb;
     background-image: none;
     color: #1f1f1f;
@@ -3389,22 +3437,342 @@ window.wintools-clip-win > box {
     min-height: 0;
 }
 
-.clip-clear-btn:hover {
+.theme-light .clip-clear-btn:hover {
     background-color: #f0f0f0;
     border-color: #c8c8c8;
 }
 
-.clip-clear-btn:active {
+.theme-light .clip-clear-btn:active {
     background-color: #e5e5e5;
 }
 
-.clip-clear-btn:disabled {
+.theme-light .clip-clear-btn:disabled {
     background-color: #f3f3f3;
     color: #9e9e9e;
     border-color: #e2e2e2;
     box-shadow: none;
 }
 
+.theme-light .clip-tab-btn {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 6px;
+    padding: 0;
+    min-width: 44px;
+    min-height: 36px;
+    box-shadow: none;
+}
+
+.theme-light .clip-tab-btn:hover {
+    background-color: rgba(0, 0, 0, 0.055);
+}
+
+.theme-light .clip-card {
+    background-color: #ffffff;
+    background-image: none;
+    border: 1px solid #e3e3e3;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.045);
+}
+
+.theme-light .clip-card:hover {
+    background-color: #fafafa;
+    border-color: #cfcfcf;
+}
+
+.theme-light .clip-card.selected {
+    background-color: #ffffff;
+    border: 1.5px solid #1f1f1f;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.theme-light .clip-text {
+    color: #1f1f1f;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 13px;
+    background-image: none;
+}
+
+.theme-light .clip-meta {
+    color: #666666;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 11px;
+    background-image: none;
+}
+
+.theme-light .clip-icon-btn,
+.theme-light .clip-close-btn {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 4px;
+    padding: 0;
+    box-shadow: none;
+}
+
+.theme-light .clip-icon-btn {
+    min-width: 26px;
+    min-height: 26px;
+}
+
+.theme-light .clip-close-btn {
+    min-width: 24px;
+    min-height: 22px;
+}
+
+.theme-light .clip-icon-btn:hover,
+.theme-light .clip-close-btn:hover {
+    background-color: rgba(0, 0, 0, 0.07);
+}
+
+.theme-light .clip-emoji-btn,
+.theme-light .clip-symbol-btn,
+.theme-light .clip-kao-btn {
+    background-color: transparent;
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    box-shadow: none;
+    color: #1f1f1f;
+    min-height: 0;
+    min-width: 0;
+}
+
+.theme-light .clip-emoji-btn:hover,
+.theme-light .clip-symbol-btn:hover,
+.theme-light .clip-kao-btn:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+.theme-light .clip-emoji-btn {
+    font-size: 19px;
+    padding: 4px 2px;
+}
+
+.theme-light .clip-symbol-btn {
+    font-family: "Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif;
+    font-size: 15px;
+    padding: 6px 2px;
+}
+
+.theme-light .clip-kao-btn {
+    font-family: "Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif;
+    font-size: 12px;
+    padding: 8px 6px;
+}
+
+.theme-light .clip-empty-title {
+    color: #333333;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.theme-light .clip-empty-sub {
+    color: #6e6e6e;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 12px;
+}
+
+.theme-light .clip-scroll scrollbar slider {
+    background-color: rgba(110, 110, 110, 0.55);
+    background-image: none;
+    border-radius: 4px;
+    min-width: 3px;
+    min-height: 28px;
+    margin: 2px 1px;
+    border: none;
+}
+
+.theme-light .clip-scroll scrollbar slider:hover {
+    background-color: rgba(80, 80, 80, 0.8);
+}
+
+/* ---- Tema Escuro (Windows 11 Dark) ---- */
+.theme-dark .clip-title {
+    color: #f3f3f3;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    background-image: none;
+}
+
+.theme-dark .clip-section-title {
+    color: #f3f3f3;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.theme-dark .clip-clear-btn {
+    background-color: #323236;
+    background-image: none;
+    color: #f3f3f3;
+    border: 1px solid #48484f;
+    border-radius: 5px;
+    padding: 4px 12px;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: none;
+    min-height: 0;
+}
+
+.theme-dark .clip-clear-btn:hover {
+    background-color: #3e3e44;
+    border-color: #5a5a63;
+}
+
+.theme-dark .clip-clear-btn:active {
+    background-color: #2b2b2f;
+}
+
+.theme-dark .clip-clear-btn:disabled {
+    background-color: #2a2a2e;
+    color: #707078;
+    border-color: #38383d;
+}
+
+.theme-dark .clip-tab-btn {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 6px;
+    padding: 0;
+    min-width: 44px;
+    min-height: 36px;
+    box-shadow: none;
+}
+
+.theme-dark .clip-tab-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.theme-dark .clip-card {
+    background-color: #2d2d30;
+    background-image: none;
+    border: 1px solid #3c3c42;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+.theme-dark .clip-card:hover {
+    background-color: #35353a;
+    border-color: #4f4f58;
+}
+
+.theme-dark .clip-card.selected {
+    background-color: #323237;
+    border: 1.5px solid #e6e6e6;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.36);
+}
+
+.theme-dark .clip-text {
+    color: #f3f3f3;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 13px;
+    background-image: none;
+}
+
+.theme-dark .clip-meta {
+    color: #a6a6ae;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 11px;
+    background-image: none;
+}
+
+.theme-dark .clip-icon-btn,
+.theme-dark .clip-close-btn {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 4px;
+    padding: 0;
+    box-shadow: none;
+}
+
+.theme-dark .clip-icon-btn {
+    min-width: 26px;
+    min-height: 26px;
+}
+
+.theme-dark .clip-close-btn {
+    min-width: 24px;
+    min-height: 22px;
+}
+
+.theme-dark .clip-icon-btn:hover,
+.theme-dark .clip-close-btn:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.theme-dark .clip-emoji-btn,
+.theme-dark .clip-symbol-btn,
+.theme-dark .clip-kao-btn {
+    background-color: transparent;
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    box-shadow: none;
+    color: #f3f3f3;
+    min-height: 0;
+    min-width: 0;
+}
+
+.theme-dark .clip-emoji-btn:hover,
+.theme-dark .clip-symbol-btn:hover,
+.theme-dark .clip-kao-btn:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+.theme-dark .clip-emoji-btn {
+    font-size: 19px;
+    padding: 4px 2px;
+}
+
+.theme-dark .clip-symbol-btn {
+    font-family: "Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif;
+    font-size: 15px;
+    padding: 6px 2px;
+}
+
+.theme-dark .clip-kao-btn {
+    font-family: "Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif;
+    font-size: 12px;
+    padding: 8px 6px;
+}
+
+.theme-dark .clip-empty-title {
+    color: #e6e6e6;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.theme-dark .clip-empty-sub {
+    color: #a6a6ae;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 12px;
+}
+
+.theme-dark .clip-scroll scrollbar slider {
+    background-color: rgba(190, 190, 200, 0.45);
+    background-image: none;
+    border-radius: 4px;
+    min-width: 3px;
+    min-height: 28px;
+    margin: 2px 1px;
+    border: none;
+}
+
+.theme-dark .clip-scroll scrollbar slider:hover {
+    background-color: rgba(220, 220, 230, 0.72);
+}
+
+/* ---- Regras comuns ---- */
 .clip-scroll,
 .clip-scroll > viewport,
 .clip-scroll viewport,
@@ -3421,106 +3789,47 @@ window.wintools-clip-win > box {
     border: none;
     min-width: 6px;
 }
-
-.clip-scroll scrollbar slider {
-    background-color: rgba(110, 110, 110, 0.55);
-    background-image: none;
-    border-radius: 4px;
-    min-width: 3px;
-    min-height: 28px;
-    margin: 2px 1px;
-    border: none;
-}
-
-.clip-scroll scrollbar slider:hover {
-    background-color: rgba(80, 80, 80, 0.8);
-}
-
-.clip-card {
-    background-color: #ffffff;
-    background-image: none;
-    border: 1px solid #e3e3e3;
-    border-radius: 6px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.045);
-}
-
-.clip-card:hover {
-    background-color: #fafafa;
-    border-color: #cfcfcf;
-}
-
-.clip-card.selected {
-    background-color: #ffffff;
-    border: 1.5px solid #1f1f1f;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.clip-card.selected:hover {
-    background-color: #fafafa;
-}
-
-.clip-text {
-    color: #1f1f1f;
-    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
-    font-size: 13px;
-    background-image: none;
-}
-
-.clip-meta {
-    color: #666666;
-    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
-    font-size: 11px;
-    background-image: none;
-}
-
-.clip-icon-btn {
-    background-color: transparent;
-    background-image: none;
-    border: none;
-    border-radius: 4px;
-    padding: 0;
-    min-width: 26px;
-    min-height: 26px;
-    box-shadow: none;
-    color: #4b4b4b;
-}
-
-.clip-icon-btn:hover {
-    background-color: rgba(0, 0, 0, 0.065);
-}
-
-.clip-icon-btn:active {
-    background-color: rgba(0, 0, 0, 0.11);
-}
-
-.clip-empty-title {
-    color: #333333;
-    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
-    font-size: 13.5px;
-    font-weight: 600;
-}
-
-.clip-empty-sub {
-    color: #6e6e6e;
-    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
-    font-size: 12px;
-}
-
-.clip-close-btn {
-    background-color: transparent;
-    background-image: none;
-    border: none;
-    border-radius: 4px;
-    padding: 0;
-    min-width: 24px;
-    min-height: 22px;
-    box-shadow: none;
-}
-
-.clip-close-btn:hover {
-    background-color: rgba(0, 0, 0, 0.075);
-}
 """
+
+
+def detect_system_dark() -> bool:
+    """Detecta se o tema do sistema (GNOME/Zorin/GTK) esta em modo escuro."""
+    if shutil.which("gsettings"):
+        try:
+            cp = subprocess.run(
+                ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
+                capture_output=True, text=True, timeout=0.6,
+            )
+            val = cp.stdout.strip().strip("'").lower()
+            if "prefer-dark" in val:
+                return True
+            if "prefer-light" in val:
+                return False
+        except Exception:
+            pass
+        try:
+            cp = subprocess.run(
+                ["gsettings", "get", "org.gnome.desktop.interface", "gtk-theme"],
+                capture_output=True, text=True, timeout=0.6,
+            )
+            tname = cp.stdout.strip().strip("'").lower()
+            if "dark" in tname:
+                return True
+            if "light" in tname:
+                return False
+        except Exception:
+            pass
+    try:
+        settings = Gtk.Settings.get_default()
+        if settings is not None:
+            if settings.get_property("gtk-application-prefer-dark-theme"):
+                return True
+            tname = (settings.get_property("gtk-theme-name") or "").lower()
+            if "dark" in tname:
+                return True
+    except Exception:
+        pass
+    return False
 
 
 def log_line(msg: str) -> None:
@@ -3769,8 +4078,9 @@ class HistoryStore:
             return list(self.items)
 
 
-def _draw_dots_icon(cr: cairo.Context, cx: float, cy: float, color=(0.30, 0.30, 0.30, 0.92)) -> None:
+def _draw_dots_icon(cr: cairo.Context, cx: float, cy: float, dark: bool = False) -> None:
     cr.save()
+    color = (0.86, 0.86, 0.90, 0.92) if dark else (0.30, 0.30, 0.30, 0.92)
     cr.set_source_rgba(*color)
     for dx in (-4.8, 0.0, 4.8):
         cr.arc(cx + dx, cy, 1.35, 0, math.tau)
@@ -3778,7 +4088,7 @@ def _draw_dots_icon(cr: cairo.Context, cx: float, cy: float, color=(0.30, 0.30, 
     cr.restore()
 
 
-def _draw_pin_icon(cr: cairo.Context, cx: float, cy: float, pinned: bool) -> None:
+def _draw_pin_icon(cr: cairo.Context, cx: float, cy: float, pinned: bool, dark: bool = False) -> None:
     cr.save()
     cr.translate(cx, cy)
     cr.rotate(math.radians(40))
@@ -3796,12 +4106,15 @@ def _draw_pin_icon(cr: cairo.Context, cx: float, cy: float, pinned: bool) -> Non
     cr.close_path()
 
     if pinned:
-        cr.set_source_rgba(0.0, 0.404, 0.753, 1.0)
+        if dark:
+            cr.set_source_rgba(0.298, 0.761, 1.0, 1.0)
+        else:
+            cr.set_source_rgba(0.0, 0.404, 0.753, 1.0)
         cr.fill_preserve()
         cr.set_line_width(1.1)
         cr.stroke()
     else:
-        cr.set_source_rgba(0.37, 0.37, 0.37, 0.92)
+        cr.set_source_rgba(0.76, 0.76, 0.80, 0.90) if dark else cr.set_source_rgba(0.37, 0.37, 0.37, 0.92)
         cr.set_line_width(1.25)
         cr.stroke()
 
@@ -3813,9 +4126,9 @@ def _draw_pin_icon(cr: cairo.Context, cx: float, cy: float, pinned: bool) -> Non
     cr.restore()
 
 
-def _draw_close_icon(cr: cairo.Context, cx: float, cy: float) -> None:
+def _draw_close_icon(cr: cairo.Context, cx: float, cy: float, dark: bool = False) -> None:
     cr.save()
-    cr.set_source_rgba(0.22, 0.22, 0.22, 0.90)
+    cr.set_source_rgba(0.90, 0.90, 0.93, 0.92) if dark else cr.set_source_rgba(0.22, 0.22, 0.22, 0.90)
     cr.set_line_width(1.35)
     cr.set_line_cap(cairo.LINE_CAP_ROUND)
     d = 4.2
@@ -3827,9 +4140,68 @@ def _draw_close_icon(cr: cairo.Context, cx: float, cy: float) -> None:
     cr.restore()
 
 
+def _draw_tab_icon(cr: cairo.Context, kind: str, cx: float, cy: float, dark: bool, active: bool) -> None:
+    cr.save()
+    accent = (0.298, 0.761, 1.0, 1.0) if dark else (0.0, 0.404, 0.753, 1.0)
+    fg = (0.94, 0.94, 0.96, 0.95) if (dark and active) else (
+        (0.72, 0.72, 0.76, 0.90) if dark else (
+            (0.12, 0.12, 0.12, 0.96) if active else (0.34, 0.34, 0.36, 0.88)
+        )
+    )
+    cr.set_source_rgba(*fg)
+    cr.set_line_width(1.35)
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    cr.set_line_join(cairo.LINE_JOIN_ROUND)
+
+    if kind == "emoji":
+        cr.arc(cx, cy - 1.5, 7.6, 0, math.tau)
+        cr.stroke()
+        cr.arc(cx - 2.6, cy - 3.0, 1.0, 0, math.tau)
+        cr.fill()
+        cr.arc(cx + 2.6, cy - 3.0, 1.0, 0, math.tau)
+        cr.fill()
+        cr.arc(cx, cy - 0.8, 3.6, 0.2 * math.pi, 0.8 * math.pi)
+        cr.stroke()
+    elif kind == "kaomoji":
+        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        cr.set_font_size(11.0)
+        ext = cr.text_extents(";-)")
+        cr.move_to(cx - ext.width / 2.0 - ext.x_bearing, cy - 1.5 - ext.height / 2.0 - ext.y_bearing)
+        cr.show_text(";-)")
+    elif kind == "symbols":
+        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        cr.set_font_size(8.2)
+        for txt, dx, dy in (("%", -4.2, -2.5), ("&", 3.6, -2.5), ("Δ", -4.0, 4.8), ("+", 3.8, 4.8)):
+            ext = cr.text_extents(txt)
+            cr.move_to(cx + dx - ext.width / 2.0 - ext.x_bearing, cy - 2.2 + dy - ext.height / 2.0 - ext.y_bearing)
+            cr.show_text(txt)
+    elif kind == "clipboard":
+        # Corpo da prancheta
+        _rounded_rect(cr, cx - 5.8, cy - 7.0, 11.6, 13.6, 1.8)
+        cr.stroke()
+        # Presilha superior
+        _rounded_rect(cr, cx - 2.8, cy - 8.7, 5.6, 3.0, 1.1)
+        cr.set_source_rgba(*((0.145, 0.145, 0.153, 1.0) if dark else (0.953, 0.953, 0.953, 1.0)))
+        cr.fill_preserve()
+        cr.set_source_rgba(*fg)
+        cr.stroke()
+        # Linhas internas
+        cr.set_line_width(1.2)
+        for ly in (-2.5, 0.5, 3.5):
+            cr.move_to(cx - 3.0, cy + ly)
+            cr.line_to(cx + 3.0, cy + ly)
+            cr.stroke()
+
+    if active:
+        _rounded_rect(cr, cx - 8.0, cy + 12.2, 16.0, 2.8, 1.4)
+        cr.set_source_rgba(*accent)
+        cr.fill()
+    cr.restore()
+
+
 class ClipboardOverlay(Gtk.Window):
     CARD_W = 364
-    CARD_H = 446
+    CARD_H = 472
     SHADOW = 14
     WIN_W = CARD_W + SHADOW * 2
     WIN_H = CARD_H + SHADOW * 2
@@ -3863,6 +4235,9 @@ class ClipboardOverlay(Gtk.Window):
                 screen, css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
             )
 
+        self._dark = detect_system_dark()
+        self._active_tab = "clipboard"
+        self._tab_areas: dict[str, Gtk.DrawingArea] = {}
         self._selected_idx = 0
         self._card_widgets: list[tuple[dict, Gtk.EventBox]] = []
         self._monitoring_paused = False
@@ -3870,7 +4245,10 @@ class ClipboardOverlay(Gtk.Window):
         self._debounce_id = 0
         self._menu_open = False
         self._shown_at = 0.0
-        self._drag_started_at = 0.0
+        self._dragging = False
+        self._drag_offset = (0.0, 0.0)
+        self._user_pos: tuple[int, int] | None = None
+        self._current_card_h = self.CARD_H
         self._saved_wid = ""
         self._saved_wclass = ""
         self._wayland_stop = threading.Event()
@@ -3885,12 +4263,50 @@ class ClipboardOverlay(Gtk.Window):
         self.connect("delete-event", lambda *_: (self.hide_popup(), True)[1])
 
         self._build_ui()
+        self._apply_theme(self._dark)
         self.rebuild_list()
 
         # Captura estado inicial da area de transferencia
         GLib.timeout_add(120, self._initial_capture)
         if is_wayland() and shutil.which("wl-paste"):
             threading.Thread(target=self._wayland_watch_loop, daemon=True).start()
+
+    def _apply_theme(self, dark: bool) -> None:
+        self._dark = bool(dark)
+        ctx = self.get_style_context()
+        if self._dark:
+            ctx.remove_class("theme-light")
+            ctx.add_class("theme-dark")
+        else:
+            ctx.remove_class("theme-dark")
+            ctx.add_class("theme-light")
+        self.queue_draw()
+        for area in self._tab_areas.values():
+            area.queue_draw()
+        if hasattr(self, "grip_area"):
+            self.grip_area.queue_draw()
+        if hasattr(self, "close_area"):
+            self.close_area.queue_draw()
+
+    def _build_drag_box(self, height: int = -1) -> Gtk.EventBox:
+        eb = Gtk.EventBox()
+        eb.set_visible_window(True)
+        eb.get_style_context().add_class("clip-drag-area")
+        if height > 0:
+            eb.set_size_request(-1, height)
+        eb.add_events(
+            Gdk.EventMask.BUTTON_PRESS_MASK
+            | Gdk.EventMask.BUTTON_RELEASE_MASK
+            | Gdk.EventMask.POINTER_MOTION_MASK
+            | Gdk.EventMask.ENTER_NOTIFY_MASK
+            | Gdk.EventMask.LEAVE_NOTIFY_MASK
+        )
+        eb.connect("button-press-event", self._on_drag_press)
+        eb.connect("motion-notify-event", self._on_drag_motion)
+        eb.connect("button-release-event", self._on_drag_release)
+        eb.connect("enter-notify-event", self._on_drag_enter)
+        eb.connect("leave-notify-event", self._on_drag_leave)
+        return eb
 
     def _build_ui(self) -> None:
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -3901,76 +4317,175 @@ class ClipboardOverlay(Gtk.Window):
         outer.set_margin_bottom(self.SHADOW)
         self.add(outer)
 
-        # Barra superior (alca de arraste + botao fechar)
-        topbar = Gtk.EventBox()
-        topbar.set_visible_window(False)
-        topbar.set_size_request(-1, 28)
-        topbar.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
-        topbar.connect("button-press-event", self._on_topbar_press)
+        # Barra superior (arraste + botao fechar)
+        top_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        top_row.set_size_request(-1, 28)
 
-        top_overlay = Gtk.Overlay()
-        topbar.add(top_overlay)
-
-        grip = Gtk.DrawingArea()
-        grip.set_size_request(-1, 28)
-        grip.connect("draw", self._on_draw_grip)
-        top_overlay.add(grip)
+        grip_box = self._build_drag_box(28)
+        self.grip_area = Gtk.DrawingArea()
+        self.grip_area.set_size_request(-1, 28)
+        self.grip_area.connect("draw", self._on_draw_grip)
+        grip_box.add(self.grip_area)
+        top_row.pack_start(grip_box, True, True, 0)
 
         close_btn = Gtk.Button()
         close_btn.set_relief(Gtk.ReliefStyle.NONE)
         close_btn.set_can_focus(False)
         close_btn.set_tooltip_text("Fechar (Esc)")
         close_btn.get_style_context().add_class("clip-close-btn")
-        close_btn.set_halign(Gtk.Align.END)
         close_btn.set_valign(Gtk.Align.CENTER)
         close_btn.set_margin_end(8)
         close_btn.set_margin_top(2)
-        close_area = Gtk.DrawingArea()
-        close_area.set_size_request(24, 22)
-        close_area.connect("draw", lambda _w, cr: (_draw_close_icon(cr, 12.0, 11.0), False)[1])
-        close_btn.add(close_area)
+        self.close_area = Gtk.DrawingArea()
+        self.close_area.set_size_request(24, 22)
+        self.close_area.connect("draw", lambda _w, cr: (_draw_close_icon(cr, 12.0, 11.0, self._dark), False)[1])
+        close_btn.add(self.close_area)
         close_btn.connect("clicked", lambda *_: self.hide_popup())
-        top_overlay.add_overlay(close_btn)
+        top_row.pack_end(close_btn, False, False, 0)
 
-        outer.pack_start(topbar, False, False, 0)
+        outer.pack_start(top_row, False, False, 0)
 
-        # Cabecalho ("Area de transferencia" + "Limpar tudo")
-        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        header.set_margin_start(16)
-        header.set_margin_end(16)
-        header.set_margin_top(6)
-        header.set_margin_bottom(10)
+        # Barra de abas estilo Windows 11 (Emojis, Kaomojis, Simbolos, Area de transferencia)
+        tabs_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        tabs_row.set_margin_start(14)
+        tabs_row.set_margin_end(14)
+        tabs_row.set_margin_top(2)
+        tabs_row.set_margin_bottom(6)
 
+        for key, tip in (
+            ("emoji", "Emojis"),
+            ("kaomoji", "Kaomojis ;-)"),
+            ("symbols", "Símbolos %&Δ+"),
+            ("clipboard", "Área de transferência"),
+        ):
+            btn = Gtk.Button()
+            btn.set_relief(Gtk.ReliefStyle.NONE)
+            btn.set_can_focus(False)
+            btn.set_tooltip_text(tip)
+            btn.get_style_context().add_class("clip-tab-btn")
+            area = Gtk.DrawingArea()
+            area.set_size_request(42, 34)
+            area.connect(
+                "draw",
+                lambda _w, cr, k=key: (_draw_tab_icon(cr, k, 21.0, 17.0, self._dark, self._active_tab == k), False)[1],
+            )
+            btn.add(area)
+            btn.connect("clicked", lambda _b, k=key: self._switch_tab(k))
+            tabs_row.pack_start(btn, False, False, 0)
+            self._tab_areas[key] = area
+
+        # Area livre ao lado das abas tambem arrasta a janela
+        tabs_drag = self._build_drag_box(34)
+        tabs_row.pack_start(tabs_drag, True, True, 0)
+
+        outer.pack_start(tabs_row, False, False, 0)
+
+        # Stack com as 4 paginas
+        self.stack = Gtk.Stack()
+        self.stack.set_transition_type(Gtk.StackTransitionType.NONE)
+        self.stack.set_homogeneous(False)
+        outer.pack_start(self.stack, True, True, 0)
+
+        # Pagina 1: Area de transferencia
+        clip_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        header_box.set_margin_start(16)
+        header_box.set_margin_end(16)
+        header_box.set_margin_top(4)
+        header_box.set_margin_bottom(8)
+
+        title_drag = self._build_drag_box()
         title = Gtk.Label(label="Área de transferência")
         title.set_xalign(0)
         title.get_style_context().add_class("clip-title")
-        header.pack_start(title, True, True, 0)
+        title_drag.add(title)
+        header_box.pack_start(title_drag, True, True, 0)
 
         self.btn_clear = Gtk.Button(label="Limpar tudo")
         self.btn_clear.set_can_focus(False)
         self.btn_clear.get_style_context().add_class("clip-clear-btn")
         self.btn_clear.connect("clicked", self._on_clear_all)
-        header.pack_end(self.btn_clear, False, False, 0)
+        header_box.pack_end(self.btn_clear, False, False, 0)
 
-        outer.pack_start(header, False, False, 0)
+        clip_page.pack_start(header_box, False, False, 0)
 
-        # Lista rolavel de cards
-        self.scroll = Gtk.ScrolledWindow()
-        self.scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        self.scroll.set_overlay_scrolling(True)
-        self.scroll.get_style_context().add_class("clip-scroll")
-        self.scroll.set_margin_start(14)
-        self.scroll.set_margin_end(8)
-        self.scroll.set_margin_bottom(14)
-
+        self.scroll = self._make_scroll()
         self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.list_box.get_style_context().add_class("clip-list-box")
         self.list_box.set_margin_end(8)
         self.list_box.set_margin_top(2)
         self.list_box.set_margin_bottom(4)
         self.scroll.add(self.list_box)
+        clip_page.pack_start(self.scroll, True, True, 0)
+        self.stack.add_named(clip_page, "clipboard")
 
-        outer.pack_start(self.scroll, True, True, 0)
+        # Pagina 2: Emojis
+        self.stack.add_named(
+            self._build_grid_page("Emojis", EMOJIS, cols=8, btn_class="clip-emoji-btn"),
+            "emoji",
+        )
+        # Pagina 3: Kaomojis
+        self.stack.add_named(
+            self._build_grid_page("Kaomojis", KAOMOJIS, cols=2, btn_class="clip-kao-btn"),
+            "kaomoji",
+        )
+        # Pagina 4: Simbolos
+        self.stack.add_named(
+            self._build_grid_page("Símbolos", SYMBOLS, cols=8, btn_class="clip-symbol-btn"),
+            "symbols",
+        )
+
+    def _make_scroll(self) -> Gtk.ScrolledWindow:
+        sw = Gtk.ScrolledWindow()
+        sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        sw.set_overlay_scrolling(True)
+        sw.set_propagate_natural_height(False)
+        sw.set_propagate_natural_width(False)
+        sw.get_style_context().add_class("clip-scroll")
+        sw.set_margin_start(14)
+        sw.set_margin_end(8)
+        sw.set_margin_bottom(14)
+        return sw
+
+    def _build_grid_page(self, heading: str, items: list[str], cols: int, btn_class: str) -> Gtk.Box:
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        hdr.set_margin_start(16)
+        hdr.set_margin_end(16)
+        hdr.set_margin_top(4)
+        hdr.set_margin_bottom(8)
+        drag = self._build_drag_box()
+        lbl = Gtk.Label(label=heading)
+        lbl.set_xalign(0)
+        lbl.get_style_context().add_class("clip-section-title")
+        drag.add(lbl)
+        hdr.pack_start(drag, True, True, 0)
+        page.pack_start(hdr, False, False, 0)
+
+        sw = self._make_scroll()
+        grid = Gtk.Grid()
+        grid.set_column_spacing(4)
+        grid.set_row_spacing(4)
+        grid.set_column_homogeneous(True)
+        grid.set_margin_end(8)
+        grid.set_margin_bottom(4)
+        for idx, value in enumerate(items):
+            btn = Gtk.Button(label=value)
+            btn.set_relief(Gtk.ReliefStyle.NONE)
+            btn.set_can_focus(False)
+            btn.set_tooltip_text(f"Inserir {value}")
+            btn.get_style_context().add_class(btn_class)
+            btn.connect("clicked", lambda _b, v=value: self._paste_text_value(v))
+            grid.attach(btn, idx % cols, idx // cols, 1, 1)
+        sw.add(grid)
+        page.pack_start(sw, True, True, 0)
+        return page
+
+    def _switch_tab(self, tab_name: str) -> None:
+        self._active_tab = tab_name
+        self.stack.set_visible_child_name(tab_name)
+        for area in self._tab_areas.values():
+            area.queue_draw()
 
     def _on_draw_bg(self, _widget, cr: cairo.Context) -> bool:
         cr.set_operator(cairo.OPERATOR_SOURCE)
@@ -3978,48 +4493,108 @@ class ClipboardOverlay(Gtk.Window):
         cr.paint()
         cr.set_operator(cairo.OPERATOR_OVER)
 
+        alloc = self.get_allocation()
         sx = float(self.SHADOW)
         sy = float(self.SHADOW)
-        cw = float(self.CARD_W)
-        ch = float(self.CARD_H)
+        cw = max(1.0, float(alloc.width) - self.SHADOW * 2)
+        ch = max(1.0, float(alloc.height) - self.SHADOW * 2)
 
         # Sombra em camadas estilo Windows 11
-        for expand, dy, alpha in ((10.0, 4.0, 0.045), (6.0, 3.0, 0.075), (3.0, 2.0, 0.105)):
-            _rounded_rect(cr, sx - expand, sy - expand + dy, cw + expand * 2, ch + expand * 2, 10.0 + expand * 0.5)
-            cr.set_source_rgba(0.0, 0.0, 0.0, alpha)
-            cr.fill()
-
-        # Corpo claro estilo Windows 11
-        _rounded_rect(cr, sx, sy, cw, ch, 10.0)
-        cr.set_source_rgba(0.953, 0.953, 0.953, 0.985)
-        cr.fill_preserve()
-        cr.set_source_rgba(0.0, 0.0, 0.0, 0.14)
-        cr.set_line_width(1.0)
-        cr.stroke()
+        if self._dark:
+            for expand, dy, alpha in ((10.0, 4.0, 0.14), (6.0, 3.0, 0.22), (3.0, 2.0, 0.30)):
+                _rounded_rect(cr, sx - expand, sy - expand + dy, cw + expand * 2, ch + expand * 2, 10.0 + expand * 0.5)
+                cr.set_source_rgba(0.0, 0.0, 0.0, alpha)
+                cr.fill()
+            _rounded_rect(cr, sx, sy, cw, ch, 10.0)
+            cr.set_source_rgba(0.145, 0.145, 0.153, 0.975)
+            cr.fill_preserve()
+            cr.set_source_rgba(1.0, 1.0, 1.0, 0.12)
+            cr.set_line_width(1.0)
+            cr.stroke()
+        else:
+            for expand, dy, alpha in ((10.0, 4.0, 0.045), (6.0, 3.0, 0.075), (3.0, 2.0, 0.105)):
+                _rounded_rect(cr, sx - expand, sy - expand + dy, cw + expand * 2, ch + expand * 2, 10.0 + expand * 0.5)
+                cr.set_source_rgba(0.0, 0.0, 0.0, alpha)
+                cr.fill()
+            _rounded_rect(cr, sx, sy, cw, ch, 10.0)
+            cr.set_source_rgba(0.953, 0.953, 0.953, 0.985)
+            cr.fill_preserve()
+            cr.set_source_rgba(0.0, 0.0, 0.0, 0.14)
+            cr.set_line_width(1.0)
+            cr.stroke()
         return False
 
     def _on_draw_grip(self, widget, cr: cairo.Context) -> bool:
         alloc = widget.get_allocation()
         gw, gh = 36.0, 3.5
-        gx = (alloc.width - gw) / 2.0
+        # Centraliza considerando o botao fechar a direita (~32px)
+        gx = (alloc.width + 32.0 - gw) / 2.0
         gy = (alloc.height - gh) / 2.0 + 1.0
         _rounded_rect(cr, gx, gy, gw, gh, gh / 2.0)
-        cr.set_source_rgba(0.43, 0.43, 0.43, 0.78)
+        if self._dark:
+            cr.set_source_rgba(0.75, 0.75, 0.80, 0.65)
+        else:
+            cr.set_source_rgba(0.43, 0.43, 0.43, 0.78)
         cr.fill()
         return False
 
-    def _on_topbar_press(self, _widget, event) -> bool:
-        if event.button == 1:
-            self._drag_started_at = time.monotonic()
-            self.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
-            return True
+    def _on_drag_enter(self, widget, _event) -> bool:
+        win = widget.get_window()
+        if win is not None:
+            win.set_cursor(Gdk.Cursor.new_for_display(win.get_display(), Gdk.CursorType.FLEUR))
         return False
 
+    def _on_drag_leave(self, widget, _event) -> bool:
+        if not self._dragging:
+            win = widget.get_window()
+            if win is not None:
+                win.set_cursor(None)
+        return False
+
+    def _on_drag_press(self, _widget, event) -> bool:
+        if event.button != 1:
+            return False
+        if is_wayland():
+            self._dragging = True
+            self.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+            GLib.timeout_add(450, lambda: setattr(self, "_dragging", False) or False)
+            return True
+        wx, wy = self.get_position()
+        self._dragging = True
+        self._drag_offset = (event.x_root - wx, event.y_root - wy)
+        return True
+
+    def _on_drag_motion(self, _widget, event) -> bool:
+        if not self._dragging or is_wayland():
+            return False
+        nx = int(event.x_root - self._drag_offset[0])
+        ny = int(event.y_root - self._drag_offset[1])
+        geom = self._monitor_workarea_at(int(event.x_root), int(event.y_root))
+        if geom is not None:
+            win_h = self._current_card_h + self.SHADOW * 2
+            min_x = geom.x - self.SHADOW
+            max_x = geom.x + geom.width - self.WIN_W + self.SHADOW
+            min_y = geom.y - self.SHADOW
+            max_y = geom.y + geom.height - win_h + self.SHADOW
+            nx = max(min_x, min(nx, max_x)) if max_x >= min_x else min_x
+            ny = max(min_y, min(ny, max_y)) if max_y >= min_y else min_y
+        self.move(nx, ny)
+        return True
+
+    def _on_drag_release(self, _widget, _event) -> bool:
+        if self._dragging:
+            self._dragging = False
+            try:
+                self._user_pos = self.get_position()
+            except Exception:
+                pass
+        return True
+
     def _on_focus_out(self, _widget, _event) -> bool:
-        if self._menu_open:
+        if self._menu_open or self._dragging:
             return False
         now = time.monotonic()
-        if (now - self._shown_at) < 0.25 or (now - self._drag_started_at) < 0.35:
+        if (now - self._shown_at) < 0.25:
             return False
         self.hide_popup()
         return False
@@ -4029,6 +4604,8 @@ class ClipboardOverlay(Gtk.Window):
         if kv == Gdk.KEY_Escape:
             self.hide_popup()
             return True
+        if self._active_tab != "clipboard":
+            return False
         if kv in (Gdk.KEY_Down, Gdk.KEY_Tab):
             if self._card_widgets:
                 self._select_index((self._selected_idx + 1) % len(self._card_widgets))
@@ -4197,7 +4774,7 @@ class ClipboardOverlay(Gtk.Window):
         btn_menu.get_style_context().add_class("clip-icon-btn")
         dots = Gtk.DrawingArea()
         dots.set_size_request(26, 26)
-        dots.connect("draw", lambda _w, cr: (_draw_dots_icon(cr, 13.0, 13.0), False)[1])
+        dots.connect("draw", lambda _w, cr: (_draw_dots_icon(cr, 13.0, 13.0, self._dark), False)[1])
         btn_menu.add(dots)
         btn_menu.connect("button-press-event", self._on_menu_btn_press, item)
         actions.pack_start(btn_menu, False, False, 0)
@@ -4213,7 +4790,7 @@ class ClipboardOverlay(Gtk.Window):
         btn_pin.get_style_context().add_class("clip-icon-btn")
         pin_area = Gtk.DrawingArea()
         pin_area.set_size_request(26, 26)
-        pin_area.connect("draw", lambda _w, cr, p=pinned: (_draw_pin_icon(cr, 13.0, 13.0, p), False)[1])
+        pin_area.connect("draw", lambda _w, cr, p=pinned: (_draw_pin_icon(cr, 13.0, 13.0, p, self._dark), False)[1])
         btn_pin.add(pin_area)
         btn_pin.connect("button-press-event", self._on_pin_btn_press, item)
         actions.pack_end(btn_pin, False, False, 0)
@@ -4432,6 +5009,34 @@ class ClipboardOverlay(Gtk.Window):
                 log_line(f"set_text erro: {exc}")
                 return False
 
+    def _paste_text_value(self, text: str) -> None:
+        if not text:
+            return
+        self._ignore_until = time.monotonic() + 1.2
+        if is_wayland() and shutil.which("wl-copy"):
+            try:
+                subprocess.run(
+                    ["wl-copy"],
+                    input=text.encode("utf-8"),
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    close_fds=True, timeout=2.0, check=False,
+                )
+            except Exception:
+                self.hide_popup()
+                return
+        else:
+            try:
+                self.clipboard.set_text(text, -1)
+                self.clipboard.store()
+            except Exception as exc:
+                log_line(f"set_text value erro: {exc}")
+                self.hide_popup()
+                return
+        wid = self._saved_wid
+        wclass = self._saved_wclass
+        self.hide_popup()
+        threading.Thread(target=self._send_paste_keys, args=(wid, wclass), daemon=True).start()
+
     def _paste_item(self, item: dict) -> None:
         if not self._put_on_clipboard(item):
             self.hide_popup()
@@ -4480,11 +5085,25 @@ class ClipboardOverlay(Gtk.Window):
                 log_line(f"erro ydotool paste: {exc}")
 
     # --- Posicionamento e visibilidade ---
-    def _position_near_pointer(self) -> None:
+    def _monitor_workarea_at(self, px: int, py: int):
         display = Gdk.Display.get_default()
         if display is None:
-            self.move(300, 200)
-            return
+            return None
+        try:
+            mon = display.get_monitor_at_point(px, py)
+            if mon is not None:
+                return mon.get_workarea()
+        except Exception:
+            pass
+        if display.get_n_monitors() > 0:
+            return display.get_monitor(0).get_workarea()
+        return None
+
+    def _apply_position(self) -> bool:
+        display = Gdk.Display.get_default()
+        if display is None:
+            self.move(300, 120)
+            return False
         px, py = 300, 200
         geom = None
         try:
@@ -4501,6 +5120,29 @@ class ClipboardOverlay(Gtk.Window):
         if geom is None and display.get_n_monitors() > 0:
             geom = display.get_monitor(0).get_workarea()
 
+        card_h = self.CARD_H
+        if geom is not None:
+            max_card_h = max(300, geom.height - 2 * self.SHADOW - 32)
+            card_h = min(self.CARD_H, max_card_h)
+        win_h = card_h + 2 * self.SHADOW
+        self._current_card_h = card_h
+        self.set_size_request(self.WIN_W, win_h)
+        self.resize(self.WIN_W, win_h)
+
+        # Respeita posicao escolhida pelo usuario (se dentro da tela visivel)
+        if self._user_pos is not None:
+            ux, uy = self._user_pos
+            ugeom = self._monitor_workarea_at(ux + self.WIN_W // 2, uy + win_h // 2)
+            if ugeom is not None:
+                min_x = ugeom.x + 12 - self.SHADOW
+                max_x = ugeom.x + ugeom.width - self.WIN_W - 12 + self.SHADOW
+                min_y = ugeom.y + 12 - self.SHADOW
+                max_y = ugeom.y + ugeom.height - win_h - 12 + self.SHADOW
+                ux = max(min_x, min(ux, max_x)) if max_x >= min_x else min_x
+                uy = max(min_y, min(uy, max_y)) if max_y >= min_y else min_y
+                self.move(int(ux), int(uy))
+                return False
+
         x = px - self.WIN_W // 2
         y = py - 24
         if geom is not None:
@@ -4508,27 +5150,32 @@ class ClipboardOverlay(Gtk.Window):
             min_x = geom.x + margin
             max_x = geom.x + geom.width - self.WIN_W - margin
             min_y = geom.y + margin
-            max_y = geom.y + geom.height - self.WIN_H - margin
-            x = max(min_x, min(x, max_x))
-            y = max(min_y, min(y, max_y))
+            max_y = geom.y + geom.height - win_h - margin
+            x = max(min_x, min(x, max_x)) if max_x >= min_x else min_x
+            y = max(min_y, min(y, max_y)) if max_y >= min_y else min_y
         self.move(int(x), int(y))
+        return False
 
     def show_popup(self) -> None:
         if not self.get_visible():
             self._save_active_window()
+        self._apply_theme(detect_system_dark())
+        self._switch_tab("clipboard")
         self._selected_idx = 0
         self.rebuild_list()
-        self._position_near_pointer()
+        self._apply_position()
         self._shown_at = time.monotonic()
         self.show_all()
         self.set_keep_above(True)
         self.present()
+        GLib.idle_add(self._apply_position)
         vadj = self.scroll.get_vadjustment()
         if vadj is not None:
             vadj.set_value(0.0)
 
     def hide_popup(self) -> None:
         self._menu_open = False
+        self._dragging = False
         self.hide()
 
     def handle_toggle(self) -> None:
@@ -5312,13 +5959,35 @@ def cli_install() -> int:
 def build_gui(tab: int = 1) -> int:
     import gi  # noqa: PLC0415
     gi.require_version("Gtk", "3.0")
-    from gi.repository import Gtk, GLib, Pango  # noqa: PLC0415
+    gi.require_version("Gdk", "3.0")
+    from gi.repository import Gdk, Gtk, GLib, Pango  # noqa: PLC0415
 
     class App(Gtk.Window):
         def __init__(self):
             super().__init__(title=f"WinTools {VERSION} - ferramentas Windows no Linux")
-            self.set_default_size(880, 680)
-            self.set_border_width(16)
+            w, h = 860, 600
+            display = Gdk.Display.get_default()
+            if display is not None:
+                geom = None
+                try:
+                    seat = display.get_default_seat()
+                    if seat is not None:
+                        ptr = seat.get_pointer()
+                        if ptr is not None:
+                            _scr, px, py = ptr.get_position()
+                            mon = display.get_monitor_at_point(px, py)
+                            if mon is not None:
+                                geom = mon.get_workarea()
+                except Exception:
+                    pass
+                if geom is None and display.get_n_monitors() > 0:
+                    geom = display.get_monitor(0).get_workarea()
+                if geom is not None:
+                    w = min(860, max(640, geom.width - 60))
+                    h = min(620, max(460, geom.height - 80))
+            self.set_default_size(w, h)
+            self.set_position(Gtk.WindowPosition.CENTER)
+            self.set_border_width(14)
             self.stop_flag = False
             self.busy = False
             self.worker: threading.Thread | None = None
@@ -5374,6 +6043,9 @@ def build_gui(tab: int = 1) -> int:
             panel.pack_start(self.progress, False, False, 0)
 
             sw = Gtk.ScrolledWindow()
+            sw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+            sw.set_propagate_natural_height(False)
+            sw.set_min_content_height(150)
             sw.set_hexpand(True)
             sw.set_vexpand(True)
             self.store = Gtk.ListStore(str, str, str)
@@ -5389,21 +6061,27 @@ def build_gui(tab: int = 1) -> int:
             panel.pack_start(sw, True, True, 0)
 
             logframe = Gtk.Frame(label="Log")
-            logbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            log_sw = Gtk.ScrolledWindow()
+            log_sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+            log_sw.set_propagate_natural_height(False)
             self.logview = Gtk.TextView()
             self.logview.set_editable(False)
             self.logview.set_monospace(True)
             self.logview.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
             self.logbuf = self.logview.get_buffer()
-            logbox.pack_start(self.logview, True, True, 0)
-            logframe.add(logbox)
-            logframe.set_size_request(-1, 170)
+            log_sw.add(self.logview)
+            logframe.add(log_sw)
+            logframe.set_size_request(-1, 130)
             panel.pack_start(logframe, False, False, 0)
 
             # --- Como usar ---
             how = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
             how.set_border_width(12)
             nb.append_page(how, Gtk.Label(label="Como usar"))
+            how_sw = Gtk.ScrolledWindow()
+            how_sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+            how_sw.set_propagate_natural_height(False)
+            how_sw.set_vexpand(True)
             lbl = Gtk.Label()
             lbl.set_markup("""<b>1) Ditado - Win+H</b>
 Abra um campo de texto (Bloco de Notas, navegador, etc).
@@ -5424,8 +6102,9 @@ Todas as capturas são copiadas para a área de transferência e salvas em Image
 <b>3) Extrair texto da tela direto - Win+Shift+T</b>
 Abre a mesma barra já no modo <b>Extrator de texto (OCR)</b>: arraste sobre a área ou clique em "Ler esta tela", selecione as palavras e pressione <b>Ctrl+C</b> ou <b>Enter</b>.
 
-<b>4) Histórico - Win+V</b>
-Pressione <b>Win+V</b> para abrir o painel flutuante estilo Windows 11 com textos e imagens copiados.
+<b>4) Histórico e emojis - Win+V</b>
+Pressione <b>Win+V</b> para abrir o painel flutuante estilo Windows 11 — acompanha automaticamente o tema claro/escuro do sistema e pode ser arrastado pela barra superior.
+No topo você alterna entre <b>Emojis</b>, <b>Kaomojis ;-)</b>, <b>Símbolos %&amp;Δ+</b> e <b>Área de transferência</b> (textos e imagens copiados).
 Clique em um item (ou use <b>↑/↓</b> e <b>Enter</b>) para colar automaticamente na janela anterior.
 Use o alfinete para <b>fixar</b> itens importantes, <b>⋯</b> para mais opções e <b>Limpar tudo</b> para remover os não fixados.
 
@@ -5437,12 +6116,14 @@ Use o alfinete para <b>fixar</b> itens importantes, <b>⋯</b> para mais opçõe
 """)
             lbl.set_line_wrap(True)
             lbl.set_xalign(0)
+            lbl.set_yalign(0)
             lbl.set_selectable(True)
-            how.pack_start(lbl, False, False, 0)
+            how_sw.add(lbl)
+            how.pack_start(how_sw, True, True, 0)
 
             btn_shortcuts = Gtk.Button(label="Abrir configurações de atalhos do sistema")
             btn_shortcuts.connect("clicked", self.on_open_shortcuts)
-            how.pack_start(btn_shortcuts, False, False, 0)
+            how.pack_end(btn_shortcuts, False, False, 0)
 
             # --- Sobre ---
             about = Gtk.Label()

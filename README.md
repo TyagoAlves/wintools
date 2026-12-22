@@ -24,9 +24,9 @@ Um instalador/configurador **gráfico** que transforma memórias musculares do W
 
 | Atalho | No Windows | Aqui no Linux |
 |---|---|---|
-| **Win + H** | Ditado | Fala → texto digitado no campo ativo (`nerd-dictation` + VOSK offline) |
-| **Win + Shift + S** | Recortar e anotar | Print/recorte da tela, como no Windows (`Print` continua funcionando) |
-| **Win + Shift + T** | — (atalho extra) | Seleciona área → OCR → texto copiado (`Tesseract` PT + EN) |
+| **Win + H** | Ditado | Janela flutuante estilo Windows 11 com microfone animado; ditado em tempo real frase a frase (`faster-whisper` offline + Silero VAD, modelos `Base`/`Small`/`Turbo` em PT-BR com pontuação e acentuação automáticas) |
+| **Win + Shift + S** | Recortar e anotar | Barra de captura estilo Windows 11 multi-monitor (Retangular com dimensões/proporção, Janela, Tela inteira, Recorte livre com fundo transparente e Extrator de texto OCR interativo); `Print` continua abrindo a captura nativa do sistema |
+| **Win + Shift + T** | — (atalho extra) | Abre direto o Extrator de texto interativo (OCR `Tesseract` PT + EN com seleção de palavras na tela) |
 | **Win + V** | Histórico da área de transferência | Histórico pesquisável e editável (`CopyQ`) |
 
 Tudo **offline** no ditado: o áudio não sai do seu computador.
@@ -89,7 +89,7 @@ sudo apk add python3 py3-gobject3 py3-cairo gtk+3.0
 
 ## ⬇ Instaladores (Release v1.0.0)
 
-> **Nota:** a correção do OCR (`Win+Shift+T`) com seleção em múltiplos monitores no X11 e cópia via `xclip` já está no branch `master` (via `git clone`). Os pacotes abaixo referem-se à tag `v1.0.0` até a publicação da próxima release.
+> **Nota:** o novo ditado flutuante (`Win+H`) com `faster-whisper` offline e a barra de captura estilo Windows 11 (`Win+Shift+S`) com extrator de texto OCR interativo (`Win+Shift+T`) já estão no branch `master` (via `git clone` e no `wintools.zip` atualizado). Os pacotes `.deb`/`.rpm`/`.pkg.tar.zst`/`.apk` abaixo referem-se à tag `v1.0.0` até a publicação da próxima release.
 
 | Distro | Arquivo | Instalar |
 |---|---|---|
@@ -140,9 +140,12 @@ python3 wintools.py --tab=2     # abre já na aba "Como usar"
 
 | Caminho | Para que serve |
 |---|---|
-| `~/.local/bin/dictation-toggle` | Alterna o ditado (Win+H) |
-| `~/.local/bin/ocr-area` | Seleção (inclusive multi-monitor no X11) + OCR (`Win+Shift+T`) + cópia via `xclip`/`wl-copy` |
-| `~/.local/share/wintools/` | nerd-dictation, venv/VOSK e modelo PT-BR |
+| `~/.local/bin/wintools-dictation` | Motor `faster-whisper` + Silero VAD + janela flutuante estilo Windows 11 (`Win+H`) |
+| `~/.local/bin/dictation-toggle` | Alterna o ditado flutuante (`Win+H`) instantaneamente via socket Unix |
+| `~/.local/bin/wintools-snip` | Barra de captura estilo Windows 11 (`Win+Shift+S`: retangular, janela, tela inteira, livre e OCR interativo) |
+| `~/.local/bin/ocr-area` | Atalho direto para o extrator de texto OCR (`Win+Shift+T`) |
+| `~/.local/share/wintools/` | Ambiente virtual (`faster-whisper`) e modelos Whisper PT-BR (`whisper-models/`) |
+| `~/.config/wintools/dictation.json` | Preferências do ditado (modelo Base/Small/Turbo e pontuação automática) |
 | `~/.local/share/applications/wintools.desktop` | Lançador no menu de aplicativos |
 | `~/.config/systemd/user/ydotoold.service` | Digitação via uinput no Wayland |
 | `~/.config/autostart/wintools-copyq.desktop` | CopyQ no login |
@@ -164,10 +167,10 @@ Após configurar atalhos via `gsettings`, faça logoff/login uma vez.
 Em KDE/XFCE, defina os atalhos nas configurações do ambiente (botão na aba "Como usar").
 
 **Win+Shift+S tira print ou extrai texto?**
-Faz print/recorte da tela, como no Windows. Para **extrair texto**, use **Win+Shift+T**: selecione a área e o OCR copia o texto para a área de transferência.
+Agora faz os dois — abre a barra estilo Windows 11 com recorte retangular, janela, tela inteira, recorte livre e extrator de texto (OCR). `Win+Shift+T` abre direto no extrator de texto, e `Print` continua abrindo a captura nativa do GNOME.
 
 **O reconhecimento é perfeito?**
-Não — é um modelo offline "small", feito para ditar rápido e corrigir depois, como o Win+H.
+Usa `faster-whisper` 100% offline — por padrão o modelo `small` (~484 MB) com pontuação e acentuação em PT-BR; pelo botão `⚙` da janela flutuante você pode trocar entre `Base` (leve), `Small` (equilibrado) e `Turbo` (máxima precisão, ~1,6 GB).
 
 ---
 

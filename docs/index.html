@@ -491,7 +491,7 @@
             <div class="in">
               <span class="cat" style="color:var(--purple)">Ditado · Win+H</span>
               <h3>Fale e o texto aparece onde o cursor estiver</h3>
-              <p>Aperte <kbd>Win</kbd>+<kbd>H</kbd>, fale, aperte de novo: pronto. Reconhecimento com VOSK em PT-BR, sem internet e sem enviar áudio para fora.</p>
+              <p>Aperte <kbd>Win</kbd>+<kbd>H</kbd> para abrir a janela flutuante estilo Windows 11 com microfone animado: o texto é transcrito e digitado em tempo real com <code>faster-whisper</code> offline em PT-BR, com pontuação e acentuação automáticas.</p>
             </div>
           </article>
           <article class="post" id="recursos-print">
@@ -499,7 +499,7 @@
             <div class="in">
               <span class="cat" style="color:var(--red)">Print · Win+Shift+S</span>
               <h3>Recortar e anotar, como no Windows</h3>
-              <p><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> abre a seleção de área do sistema para você recortar a tela — sem precisar decorar atalho novo.</p>
+              <p><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> abre a barra de captura estilo Windows 11: recorte retangular (com dimensões e proporção), janela, tela inteira, recorte livre (PNG transparente) e extrator de texto OCR. A tecla <kbd>Print</kbd> continua abrindo a captura nativa do sistema.</p>
             </div>
           </article>
           <article class="post" id="recursos-ocr">
@@ -507,7 +507,7 @@
             <div class="in">
               <span class="cat" style="color:var(--green)">OCR · Win+Shift+T</span>
               <h3>Da imagem direto para o texto copiado</h3>
-              <p>Selecione qualquer área — PDF escaneado, print de erro ou tabela — e o Tesseract (PT+EN) copia o texto. No branch <code>master</code>, o OCR já funciona em múltiplos monitores no X11 com cópia via <code>xclip</code>.</p>
+              <p><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> abre direto o extrator de texto interativo (multi-monitor no X11): selecione palavra por palavra na tela com Tesseract (PT+EN) e copie com <code>xclip</code>/<code>wl-copy</code>.</p>
             </div>
           </article>
           <article class="post" id="recursos-historico">
@@ -629,11 +629,11 @@ wintools --install
         </details>
         <details>
           <summary><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> tira print ou extrai texto?</summary>
-          <p>Faz <b>print/recorte</b> da tela, como no Windows (a tecla <kbd>Print</kbd> continua funcionando). Para <b>extrair texto</b>, use <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>.</p>
+          <p>Agora faz os dois — abre a barra estilo Windows 11 com recorte retangular, janela, tela inteira, recorte livre e extrator de texto (OCR). <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> abre direto no extrator de texto, e <kbd>Print</kbd> continua abrindo a captura nativa do GNOME.</p>
         </details>
         <details>
           <summary>O reconhecimento de voz é perfeito?</summary>
-          <p>Não — é um modelo offline “small”, feito para ditar rápido e corrigir depois, como o Win+H do Windows. Ponto positivo: nada sai do seu computador.</p>
+          <p>Usa <code>faster-whisper</code> 100% offline — por padrão o modelo “small” (~484 MB) com pontuação e acentuação em PT-BR. Pelo botão ⚙ da janela flutuante você pode alternar entre Base (leve), Small (equilibrado) e Turbo (máxima precisão, ~1,6 GB).</p>
         </details>
       </section>
     </article>
@@ -645,13 +645,13 @@ wintools --install
           <li><span>Categoria</span><b>Aplicativos · Linux</b></li>
           <li><span>Linguagem</span><b>Python 3 · GTK3</b></li>
           <li><span>Distros</span><b>Ubuntu, Zorin, Debian, Fedora, Arch, Alpine</b></li>
-          <li><span>Versão</span><b>v1.0.0 (+ OCR multi-monitor no master)</b></li>
+          <li><span>Versão</span><b>v1.0.0 (+ Whisper Win+H e barra Win+Shift+S no master)</b></li>
           <li><span>Licença</span><b>MIT (Open Source)</b></li>
         </ul>
         <div class="chips">
           <span class="chip">Python</span>
           <span class="chip">GTK3</span>
-          <span class="chip">VOSK Offline</span>
+          <span class="chip">Whisper Offline</span>
           <span class="chip">Tesseract OCR</span>
           <span class="chip">CopyQ</span>
           <span class="chip">X11 / Wayland</span>

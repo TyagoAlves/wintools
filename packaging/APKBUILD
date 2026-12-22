@@ -1,13 +1,13 @@
 # Maintainer: TyagoAlves <wintools@users.noreply.github.com>
 pkgname=wintools
-pkgver=1.0.0
+pkgver=2.0.0
 pkgrel=0
 pkgdesc="Ferramentas estilo Windows no Linux: Win+H (ditado), Win+Shift+S (print), Win+Shift+T (OCR) e Win+V (historico)"
 url="https://github.com/TyagoAlves/wintools"
 arch="noarch"
 license="MIT"
 depends="python3 py3-gobject py3-cairo gtk+3.0 tesseract-ocr tesseract-ocr-por tesseract-ocr-eng
-	copyq wl-clipboard xclip sox ydotool git curl unzip py3-pip"
+	xdotool wl-clipboard xclip sox ydotool git curl unzip py3-pip"
 makedepends=""
 source="$pkgname-$pkgver.tar.gz::https://github.com/TyagoAlves/wintools/archive/refs/tags/v$pkgver.tar.gz"
 builddir="$srcdir/$pkgname-$pkgver"
@@ -36,4 +36,4 @@ EOF
 	chmod 644 "$pkgdir"/usr/share/applications/wintools.desktop
 }
 
-sha512sums="dbc51e94b6e556c103cc83d37991af7c821e11fff54eabffe587de7f82a6e2959562dfd4cba1411c9b0cc7a2c6e253c20487ab7951bb05d6a62df7df981d2016  wintools-1.0.0.tar.gz"
+# Execute "abuild checksum" para gerar o sha512sums da tag v2.0.0

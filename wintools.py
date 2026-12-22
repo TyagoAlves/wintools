@@ -7,7 +7,7 @@ Instala e repara:
   * Win+H       -> ditado voz -> texto (faster-whisper offline + janela flutuante)
   * Win+Shift+S -> captura estilo Windows 11 (retangular, janela, tela inteira, livre, OCR)
   * Win+Shift+T -> extrator de texto interativo (OCR por+eng)
-  * Win+V       -> historico da area de transferencia (CopyQ)
+  * Win+V       -> historico da area de transferencia (janela flutuante estilo Windows 11)
 
 Suporta: apt (Ubuntu/Debian/Zorin/Mint/Pop), dnf (Fedora/RHEL),
 pacman (Arch/CachyOS/Manjaro/Endeavour) e zypper (openSUSE).
@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 HOME = Path.home()
 DATA = HOME / ".local" / "share" / "wintools"
 BIN = HOME / ".local" / "bin"
@@ -47,6 +47,7 @@ WHISPER_DIR = DATA / "whisper-models"
 WHISPER_DEFAULT_MODEL = "small"
 CONFIG_DIR = HOME / ".config" / "wintools"
 DICT_CONFIG = CONFIG_DIR / "dictation.json"
+CLIP_DIR = DATA / "clipboard"
 
 KB_DICT = "dictation-toggle"
 KB_SNIP = "wintools-snip"
@@ -140,22 +141,22 @@ SYSTEM = SystemInfo()
 PACKAGES: dict[str, dict[str, list[str]]] = {
     "apt": {
         "ocr": ["tesseract-ocr", "tesseract-ocr-por", "tesseract-ocr-eng", "python3-gi-cairo", "wl-clipboard", "xclip", "x11-utils"],
-        "clipboard": ["copyq", "wl-clipboard", "xclip"],
+        "clipboard": ["python3-gi-cairo", "xdotool", "ydotool", "wl-clipboard", "xclip", "x11-utils"],
         "dictation": ["sox", "xdotool", "ydotool", "xclip", "wl-clipboard", "python3-gi-cairo", "python3-venv", "python3-pip"],
     },
     "dnf": {
         "ocr": ["tesseract", "tesseract-langpack-por", "tesseract-langpack-eng", "python3-cairo", "wl-clipboard", "xclip"],
-        "clipboard": ["copyq", "wl-clipboard", "xclip"],
+        "clipboard": ["python3-cairo", "xdotool", "ydotool", "wl-clipboard", "xclip"],
         "dictation": ["sox", "xdotool", "ydotool", "xclip", "wl-clipboard", "python3-cairo", "python3-pip"],
     },
     "pacman": {
         "ocr": ["tesseract", "tesseract-data-por", "tesseract-data-eng", "python-cairo", "wl-clipboard", "xclip"],
-        "clipboard": ["copyq", "wl-clipboard", "xclip"],
+        "clipboard": ["python-cairo", "xdotool", "ydotool", "wl-clipboard", "xclip"],
         "dictation": ["sox", "xdotool", "ydotool", "xclip", "wl-clipboard", "python-cairo", "python"],
     },
     "zypper": {
         "ocr": ["tesseract", "tesseract-ocr-por", "tesseract-ocr-eng", "python3-cairo", "wl-clipboard", "xclip"],
-        "clipboard": ["copyq", "wl-clipboard", "xclip"],
+        "clipboard": ["python3-cairo", "xdotool", "ydotool", "wl-clipboard", "xclip"],
         "dictation": ["sox", "xdotool", "ydotool", "xclip", "wl-clipboard", "python3-cairo", "python3-pip"],
     },
     "unknown": {"ocr": [], "clipboard": [], "dictation": []},
@@ -371,34 +372,30 @@ def ensure_ydotoold_socket() -> None:
             return
 
 
-def _copyq_is_monitoring() -> bool:
-    if not shutil.which("copyq"):
-        return False
-    try:
-        if subprocess.run(["pgrep", "-f", "[c]opyq -s"], capture_output=True, timeout=1.0).returncode != 0:
-            return False
-        cp = subprocess.run(["copyq", "eval", "monitoring()"], capture_output=True, text=True, timeout=1.2)
-        return cp.returncode == 0 and cp.stdout.strip() == "true"
-    except Exception:
-        return False
+CLIP_SOCK_PATH = RUNTIME_DIR / "wintools-clipboard.sock"
 
 
-def _copyq_set(enabled: bool) -> None:
+def _clip_daemon_pause(paused: bool) -> None:
+    """Pausa ou retoma o monitoramento do historico Win+V via socket Unix."""
+    if not CLIP_SOCK_PATH.exists():
+        return
     try:
-        subprocess.run(
-            ["copyq", "enable" if enabled else "disable"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            timeout=1.2, check=False,
-        )
-    except Exception:
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s.settimeout(0.3)
+        try:
+            s.connect(str(CLIP_SOCK_PATH))
+            s.sendall((b"pause\n" if paused else b"resume\n"))
+            s.recv(64)
+        finally:
+            s.close()
+    except OSError:
         pass
 
 
 def insert_text(text: str) -> None:
-    """Insere texto UTF-8 preservando acentos PT-BR sem deixar o CopyQ poluir o historico."""
+    """Insere texto UTF-8 preservando acentos PT-BR sem poluir o historico Win+V."""
     if not text:
         return
-    copyq_was_on = _copyq_is_monitoring()
 
     if not is_wayland():
         if shutil.which("xclip") and shutil.which("xdotool"):
@@ -420,9 +417,8 @@ def insert_text(text: str) -> None:
                 return
 
             prev_bytes: bytes | None = None
+            _clip_daemon_pause(True)
             try:
-                if copyq_was_on:
-                    _copyq_set(False)
                 tgt = subprocess.run(
                     ["xclip", "-selection", "clipboard", "-o", "-t", "TARGETS"],
                     capture_output=True, timeout=1.0, check=False,
@@ -464,9 +460,8 @@ def insert_text(text: str) -> None:
                         close_fds=True, timeout=2.0, check=False,
                     )
             finally:
-                if copyq_was_on:
-                    time.sleep(0.08)
-                    _copyq_set(True)
+                time.sleep(0.08)
+                _clip_daemon_pause(False)
             return
 
         if shutil.which("xdotool"):
@@ -479,9 +474,8 @@ def insert_text(text: str) -> None:
         ensure_ydotoold_socket()
         if shutil.which("wl-copy") and shutil.which("ydotool"):
             prev_bytes = None
+            _clip_daemon_pause(True)
             try:
-                if copyq_was_on:
-                    _copyq_set(False)
                 if shutil.which("wl-paste"):
                     lt = subprocess.run(["wl-paste", "--list-types"], capture_output=True, timeout=1.0, check=False)
                     lt_txt = lt.stdout.decode("utf-8", "ignore") if lt.returncode == 0 else ""
@@ -512,9 +506,8 @@ def insert_text(text: str) -> None:
                         close_fds=True, timeout=2.0, check=False,
                     )
             finally:
-                if copyq_was_on:
-                    time.sleep(0.08)
-                    _copyq_set(True)
+                time.sleep(0.08)
+                _clip_daemon_pause(False)
             return
 
         if shutil.which("ydotool"):
@@ -3316,11 +3309,1427 @@ Restart=on-failure
 WantedBy=default.target
 """
 
-COPYQ_DESKTOP = """[Desktop Entry]
+CLIPBOARD_APP_SCRIPT = r'''#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""WinTools - historico da area de transferencia estilo Windows 11 (Win+V)."""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import threading
+import time
+import uuid
+from pathlib import Path
+
+os.environ.setdefault("LANG", "pt_BR.UTF-8")
+os.environ.setdefault("LC_CTYPE", os.environ["LANG"])
+
+import cairo
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango  # noqa: E402
+
+RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+SOCK_PATH = RUNTIME_DIR / "wintools-clipboard.sock"
+LOG_PATH = Path.home() / ".cache" / "wintools-clipboard.log"
+CLIP_DIR = Path.home() / ".local" / "share" / "wintools" / "clipboard"
+
+MAX_UNPINNED = 25
+MAX_TEXT_BYTES = 512 * 1024
+MAX_IMAGE_BYTES = 15 * 1024 * 1024
+
+MODERN_TERMINALS = (
+    "gnome-terminal", "konsole", "xfce4-terminal", "tilix", "kitty",
+    "alacritty", "terminator", "wezterm", "ghostty", "sakura", "guake",
+    "tilda", "rio", "contour", "foot", "tabby", "hyper",
+)
+LEGACY_TERMINALS = ("xterm", "urxvt", "rxvt", "st-256color")
+
+WIN_CSS = b"""
+window.wintools-clip-win,
+window.wintools-clip-win > box {
+    background-color: transparent;
+    background-image: none;
+}
+
+.clip-root {
+    background-color: transparent;
+    background-image: none;
+}
+
+.clip-title {
+    color: #1f1f1f;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    background-image: none;
+}
+
+.clip-clear-btn {
+    background-color: #fbfbfb;
+    background-image: none;
+    color: #1f1f1f;
+    border: 1px solid #d6d6d6;
+    border-radius: 5px;
+    padding: 4px 12px;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+    min-height: 0;
+}
+
+.clip-clear-btn:hover {
+    background-color: #f0f0f0;
+    border-color: #c8c8c8;
+}
+
+.clip-clear-btn:active {
+    background-color: #e5e5e5;
+}
+
+.clip-clear-btn:disabled {
+    background-color: #f3f3f3;
+    color: #9e9e9e;
+    border-color: #e2e2e2;
+    box-shadow: none;
+}
+
+.clip-scroll,
+.clip-scroll > viewport,
+.clip-scroll viewport,
+.clip-list-box {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+}
+
+.clip-scroll scrollbar,
+.clip-scroll scrollbar trough {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    min-width: 6px;
+}
+
+.clip-scroll scrollbar slider {
+    background-color: rgba(110, 110, 110, 0.55);
+    background-image: none;
+    border-radius: 4px;
+    min-width: 3px;
+    min-height: 28px;
+    margin: 2px 1px;
+    border: none;
+}
+
+.clip-scroll scrollbar slider:hover {
+    background-color: rgba(80, 80, 80, 0.8);
+}
+
+.clip-card {
+    background-color: #ffffff;
+    background-image: none;
+    border: 1px solid #e3e3e3;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.045);
+}
+
+.clip-card:hover {
+    background-color: #fafafa;
+    border-color: #cfcfcf;
+}
+
+.clip-card.selected {
+    background-color: #ffffff;
+    border: 1.5px solid #1f1f1f;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.clip-card.selected:hover {
+    background-color: #fafafa;
+}
+
+.clip-text {
+    color: #1f1f1f;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 13px;
+    background-image: none;
+}
+
+.clip-meta {
+    color: #666666;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 11px;
+    background-image: none;
+}
+
+.clip-icon-btn {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 4px;
+    padding: 0;
+    min-width: 26px;
+    min-height: 26px;
+    box-shadow: none;
+    color: #4b4b4b;
+}
+
+.clip-icon-btn:hover {
+    background-color: rgba(0, 0, 0, 0.065);
+}
+
+.clip-icon-btn:active {
+    background-color: rgba(0, 0, 0, 0.11);
+}
+
+.clip-empty-title {
+    color: #333333;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.clip-empty-sub {
+    color: #6e6e6e;
+    font-family: "Segoe UI", "Inter", "Cantarell", "Noto Sans", sans-serif;
+    font-size: 12px;
+}
+
+.clip-close-btn {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 4px;
+    padding: 0;
+    min-width: 24px;
+    min-height: 22px;
+    box-shadow: none;
+}
+
+.clip-close-btn:hover {
+    background-color: rgba(0, 0, 0, 0.075);
+}
+"""
+
+
+def log_line(msg: str) -> None:
+    try:
+        LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        ts = time.strftime("%Y-%m-%d %H:%M:%S")
+        with open(LOG_PATH, "a", encoding="utf-8") as fh:
+            fh.write(f"[{ts}] {msg}\n")
+    except OSError:
+        pass
+
+
+def is_wayland() -> bool:
+    sess = (os.environ.get("XDG_SESSION_TYPE") or "").lower()
+    if sess == "x11":
+        return False
+    return sess == "wayland" or bool(os.environ.get("WAYLAND_DISPLAY"))
+
+
+def ensure_ydotoold_socket() -> None:
+    for s in ("/run/ydotool/socket", "/tmp/.ydotool_socket"):
+        if os.path.exists(s):
+            os.environ["YDOTOOL_SOCKET"] = s
+            return
+    subprocess.run(
+        ["systemctl", "--user", "start", "ydotoold.service"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+    )
+    time.sleep(0.35)
+    for s in ("/run/ydotool/socket", "/tmp/.ydotool_socket"):
+        if os.path.exists(s):
+            os.environ["YDOTOOL_SOCKET"] = s
+            return
+
+
+def _rounded_rect(cr: cairo.Context, x: float, y: float, w: float, h: float, r: float) -> None:
+    r = max(0.0, min(r, w / 2.0, h / 2.0))
+    cr.new_sub_path()
+    cr.arc(x + w - r, y + r, r, -math.pi / 2.0, 0.0)
+    cr.arc(x + w - r, y + h - r, r, 0.0, math.pi / 2.0)
+    cr.arc(x + r, y + h - r, r, math.pi / 2.0, math.pi)
+    cr.arc(x + r, y + r, r, math.pi, 3.0 * math.pi / 2.0)
+    cr.close_path()
+
+
+class HistoryStore:
+    """Armazena historico persistente de textos e imagens em JSON + PNGs."""
+
+    def __init__(self, base_dir: Path | None = None, max_unpinned: int = MAX_UNPINNED) -> None:
+        self.base_dir = Path(base_dir) if base_dir is not None else CLIP_DIR
+        self.images_dir = self.base_dir / "images"
+        self.db_path = self.base_dir / "history.json"
+        self.max_unpinned = max_unpinned
+        self.items: list[dict] = []
+        self._lock = threading.RLock()
+        self.base_dir.mkdir(parents=True, exist_ok=True)
+        self.images_dir.mkdir(parents=True, exist_ok=True)
+        self.load()
+
+    def load(self) -> None:
+        with self._lock:
+            loaded: list[dict] = []
+            try:
+                raw = json.loads(self.db_path.read_text(encoding="utf-8"))
+                if isinstance(raw, list):
+                    loaded = [x for x in raw if isinstance(x, dict) and x.get("id") and x.get("kind") in ("text", "image")]
+            except Exception:
+                loaded = []
+
+            kept: list[dict] = []
+            referenced: set[str] = set()
+            for item in loaded:
+                if item["kind"] == "image":
+                    rel = item.get("path") or ""
+                    p = self.base_dir / rel
+                    if not rel or not p.is_file():
+                        continue
+                    referenced.add(p.name)
+                kept.append(item)
+            self.items = kept
+
+            # Limpa PNGs orfaos
+            try:
+                for f in self.images_dir.glob("*.png"):
+                    if f.name not in referenced:
+                        try:
+                            f.unlink()
+                        except OSError:
+                            pass
+            except OSError:
+                pass
+
+            if len(kept) != len(loaded):
+                self.save()
+
+    def save(self) -> None:
+        with self._lock:
+            self.base_dir.mkdir(parents=True, exist_ok=True)
+            tmp = self.db_path.with_suffix(".json.tmp")
+            try:
+                tmp.write_text(json.dumps(self.items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                os.replace(tmp, self.db_path)
+            except OSError as exc:
+                log_line(f"erro ao salvar history.json: {exc}")
+                try:
+                    if tmp.exists():
+                        tmp.unlink()
+                except OSError:
+                    pass
+
+    def _remove_file(self, item: dict) -> None:
+        if item.get("kind") == "image" and item.get("path"):
+            p = self.base_dir / item["path"]
+            try:
+                if p.exists():
+                    p.unlink()
+            except OSError:
+                pass
+
+    def _prune(self) -> None:
+        unpinned_seen = 0
+        kept: list[dict] = []
+        for item in self.items:
+            if item.get("pinned"):
+                kept.append(item)
+            elif unpinned_seen < self.max_unpinned:
+                unpinned_seen += 1
+                kept.append(item)
+            else:
+                self._remove_file(item)
+        self.items = kept
+
+    def add_text(self, text: str) -> tuple[bool, dict | None]:
+        if not text or not text.strip():
+            return False, None
+        raw = text.encode("utf-8", errors="replace")
+        if len(raw) > MAX_TEXT_BYTES:
+            return False, None
+        digest = hashlib.sha256(raw).hexdigest()
+        now = time.time()
+        with self._lock:
+            for idx, existing in enumerate(self.items):
+                if existing.get("kind") == "text" and existing.get("hash") == digest:
+                    item = self.items.pop(idx)
+                    item["ts"] = now
+                    item["text"] = text
+                    self.items.insert(0, item)
+                    self.save()
+                    return True, item
+
+            item = {
+                "id": uuid.uuid4().hex[:12],
+                "kind": "text",
+                "text": text,
+                "hash": digest,
+                "ts": now,
+                "pinned": False,
+            }
+            self.items.insert(0, item)
+            self._prune()
+            self.save()
+            return True, item
+
+    def add_image_bytes(self, png_bytes: bytes, width: int = 0, height: int = 0) -> tuple[bool, dict | None]:
+        if not png_bytes or len(png_bytes) > MAX_IMAGE_BYTES:
+            return False, None
+        digest = hashlib.sha256(png_bytes).hexdigest()
+        now = time.time()
+        with self._lock:
+            for idx, existing in enumerate(self.items):
+                if existing.get("kind") == "image" and existing.get("hash") == digest:
+                    item = self.items.pop(idx)
+                    item["ts"] = now
+                    self.items.insert(0, item)
+                    self.save()
+                    return True, item
+
+            item_id = uuid.uuid4().hex[:12]
+            rel = f"images/{item_id}.png"
+            self.images_dir.mkdir(parents=True, exist_ok=True)
+            dest = self.base_dir / rel
+            try:
+                dest.write_bytes(png_bytes)
+            except OSError as exc:
+                log_line(f"erro ao gravar imagem {dest}: {exc}")
+                return False, None
+
+            item = {
+                "id": item_id,
+                "kind": "image",
+                "path": rel,
+                "width": int(width),
+                "height": int(height),
+                "hash": digest,
+                "ts": now,
+                "pinned": False,
+            }
+            self.items.insert(0, item)
+            self._prune()
+            self.save()
+            return True, item
+
+    def image_path(self, item: dict) -> Path:
+        return self.base_dir / (item.get("path") or "")
+
+    def toggle_pin(self, item_id: str) -> bool | None:
+        with self._lock:
+            for item in self.items:
+                if item.get("id") == item_id:
+                    item["pinned"] = not bool(item.get("pinned"))
+                    self.save()
+                    return bool(item["pinned"])
+        return None
+
+    def delete(self, item_id: str) -> bool:
+        with self._lock:
+            for idx, item in enumerate(self.items):
+                if item.get("id") == item_id:
+                    removed = self.items.pop(idx)
+                    self._remove_file(removed)
+                    self.save()
+                    return True
+        return False
+
+    def clear_unpinned(self) -> int:
+        with self._lock:
+            kept: list[dict] = []
+            removed = 0
+            for item in self.items:
+                if item.get("pinned"):
+                    kept.append(item)
+                else:
+                    self._remove_file(item)
+                    removed += 1
+            self.items = kept
+            if removed:
+                self.save()
+            return removed
+
+    def has_unpinned(self) -> bool:
+        with self._lock:
+            return any(not i.get("pinned") for i in self.items)
+
+    def get_all(self) -> list[dict]:
+        with self._lock:
+            return list(self.items)
+
+
+def _draw_dots_icon(cr: cairo.Context, cx: float, cy: float, color=(0.30, 0.30, 0.30, 0.92)) -> None:
+    cr.save()
+    cr.set_source_rgba(*color)
+    for dx in (-4.8, 0.0, 4.8):
+        cr.arc(cx + dx, cy, 1.35, 0, math.tau)
+        cr.fill()
+    cr.restore()
+
+
+def _draw_pin_icon(cr: cairo.Context, cx: float, cy: float, pinned: bool) -> None:
+    cr.save()
+    cr.translate(cx, cy)
+    cr.rotate(math.radians(40))
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    cr.set_line_join(cairo.LINE_JOIN_ROUND)
+
+    # Corpo do alfinete
+    cr.new_path()
+    cr.move_to(-3.1, -6.2)
+    cr.line_to(3.1, -6.2)
+    cr.line_to(2.1, -2.0)
+    cr.line_to(4.6, 1.2)
+    cr.line_to(-4.6, 1.2)
+    cr.line_to(-2.1, -2.0)
+    cr.close_path()
+
+    if pinned:
+        cr.set_source_rgba(0.0, 0.404, 0.753, 1.0)
+        cr.fill_preserve()
+        cr.set_line_width(1.1)
+        cr.stroke()
+    else:
+        cr.set_source_rgba(0.37, 0.37, 0.37, 0.92)
+        cr.set_line_width(1.25)
+        cr.stroke()
+
+    # Agulha
+    cr.set_line_width(1.3)
+    cr.move_to(0.0, 1.2)
+    cr.line_to(0.0, 6.2)
+    cr.stroke()
+    cr.restore()
+
+
+def _draw_close_icon(cr: cairo.Context, cx: float, cy: float) -> None:
+    cr.save()
+    cr.set_source_rgba(0.22, 0.22, 0.22, 0.90)
+    cr.set_line_width(1.35)
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    d = 4.2
+    cr.move_to(cx - d, cy - d)
+    cr.line_to(cx + d, cy + d)
+    cr.move_to(cx + d, cy - d)
+    cr.line_to(cx - d, cy + d)
+    cr.stroke()
+    cr.restore()
+
+
+class ClipboardOverlay(Gtk.Window):
+    CARD_W = 364
+    CARD_H = 446
+    SHADOW = 14
+    WIN_W = CARD_W + SHADOW * 2
+    WIN_H = CARD_H + SHADOW * 2
+
+    def __init__(self, store: HistoryStore) -> None:
+        super().__init__(type=Gtk.WindowType.TOPLEVEL)
+        self.store = store
+        self.set_title("WinTools Área de transferência")
+        self.set_decorated(False)
+        self.set_resizable(False)
+        self.set_app_paintable(True)
+        self.set_keep_above(True)
+        self.set_accept_focus(True)
+        self.set_focus_on_map(True)
+        self.set_skip_taskbar_hint(True)
+        self.set_skip_pager_hint(True)
+        self.set_type_hint(Gdk.WindowTypeHint.DIALOG)
+        self.set_size_request(self.WIN_W, self.WIN_H)
+        self.set_default_size(self.WIN_W, self.WIN_H)
+        self.stick()
+        self.get_style_context().add_class("wintools-clip-win")
+
+        screen = self.get_screen()
+        if screen is not None:
+            visual = screen.get_rgba_visual()
+            if visual is not None and screen.is_composited():
+                self.set_visual(visual)
+            css = Gtk.CssProvider()
+            css.load_from_data(WIN_CSS)
+            Gtk.StyleContext.add_provider_for_screen(
+                screen, css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            )
+
+        self._selected_idx = 0
+        self._card_widgets: list[tuple[dict, Gtk.EventBox]] = []
+        self._monitoring_paused = False
+        self._ignore_until = 0.0
+        self._debounce_id = 0
+        self._menu_open = False
+        self._shown_at = 0.0
+        self._drag_started_at = 0.0
+        self._saved_wid = ""
+        self._saved_wclass = ""
+        self._wayland_stop = threading.Event()
+        self._wayland_proc: subprocess.Popen | None = None
+
+        self.clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+        self.clipboard.connect("owner-change", self._on_owner_change)
+
+        self.connect("draw", self._on_draw_bg)
+        self.connect("key-press-event", self._on_key_press)
+        self.connect("focus-out-event", self._on_focus_out)
+        self.connect("delete-event", lambda *_: (self.hide_popup(), True)[1])
+
+        self._build_ui()
+        self.rebuild_list()
+
+        # Captura estado inicial da area de transferencia
+        GLib.timeout_add(120, self._initial_capture)
+        if is_wayland() and shutil.which("wl-paste"):
+            threading.Thread(target=self._wayland_watch_loop, daemon=True).start()
+
+    def _build_ui(self) -> None:
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        outer.get_style_context().add_class("clip-root")
+        outer.set_margin_start(self.SHADOW)
+        outer.set_margin_end(self.SHADOW)
+        outer.set_margin_top(self.SHADOW)
+        outer.set_margin_bottom(self.SHADOW)
+        self.add(outer)
+
+        # Barra superior (alca de arraste + botao fechar)
+        topbar = Gtk.EventBox()
+        topbar.set_visible_window(False)
+        topbar.set_size_request(-1, 28)
+        topbar.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+        topbar.connect("button-press-event", self._on_topbar_press)
+
+        top_overlay = Gtk.Overlay()
+        topbar.add(top_overlay)
+
+        grip = Gtk.DrawingArea()
+        grip.set_size_request(-1, 28)
+        grip.connect("draw", self._on_draw_grip)
+        top_overlay.add(grip)
+
+        close_btn = Gtk.Button()
+        close_btn.set_relief(Gtk.ReliefStyle.NONE)
+        close_btn.set_can_focus(False)
+        close_btn.set_tooltip_text("Fechar (Esc)")
+        close_btn.get_style_context().add_class("clip-close-btn")
+        close_btn.set_halign(Gtk.Align.END)
+        close_btn.set_valign(Gtk.Align.CENTER)
+        close_btn.set_margin_end(8)
+        close_btn.set_margin_top(2)
+        close_area = Gtk.DrawingArea()
+        close_area.set_size_request(24, 22)
+        close_area.connect("draw", lambda _w, cr: (_draw_close_icon(cr, 12.0, 11.0), False)[1])
+        close_btn.add(close_area)
+        close_btn.connect("clicked", lambda *_: self.hide_popup())
+        top_overlay.add_overlay(close_btn)
+
+        outer.pack_start(topbar, False, False, 0)
+
+        # Cabecalho ("Area de transferencia" + "Limpar tudo")
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        header.set_margin_start(16)
+        header.set_margin_end(16)
+        header.set_margin_top(6)
+        header.set_margin_bottom(10)
+
+        title = Gtk.Label(label="Área de transferência")
+        title.set_xalign(0)
+        title.get_style_context().add_class("clip-title")
+        header.pack_start(title, True, True, 0)
+
+        self.btn_clear = Gtk.Button(label="Limpar tudo")
+        self.btn_clear.set_can_focus(False)
+        self.btn_clear.get_style_context().add_class("clip-clear-btn")
+        self.btn_clear.connect("clicked", self._on_clear_all)
+        header.pack_end(self.btn_clear, False, False, 0)
+
+        outer.pack_start(header, False, False, 0)
+
+        # Lista rolavel de cards
+        self.scroll = Gtk.ScrolledWindow()
+        self.scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.scroll.set_overlay_scrolling(True)
+        self.scroll.get_style_context().add_class("clip-scroll")
+        self.scroll.set_margin_start(14)
+        self.scroll.set_margin_end(8)
+        self.scroll.set_margin_bottom(14)
+
+        self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.list_box.get_style_context().add_class("clip-list-box")
+        self.list_box.set_margin_end(8)
+        self.list_box.set_margin_top(2)
+        self.list_box.set_margin_bottom(4)
+        self.scroll.add(self.list_box)
+
+        outer.pack_start(self.scroll, True, True, 0)
+
+    def _on_draw_bg(self, _widget, cr: cairo.Context) -> bool:
+        cr.set_operator(cairo.OPERATOR_SOURCE)
+        cr.set_source_rgba(0, 0, 0, 0)
+        cr.paint()
+        cr.set_operator(cairo.OPERATOR_OVER)
+
+        sx = float(self.SHADOW)
+        sy = float(self.SHADOW)
+        cw = float(self.CARD_W)
+        ch = float(self.CARD_H)
+
+        # Sombra em camadas estilo Windows 11
+        for expand, dy, alpha in ((10.0, 4.0, 0.045), (6.0, 3.0, 0.075), (3.0, 2.0, 0.105)):
+            _rounded_rect(cr, sx - expand, sy - expand + dy, cw + expand * 2, ch + expand * 2, 10.0 + expand * 0.5)
+            cr.set_source_rgba(0.0, 0.0, 0.0, alpha)
+            cr.fill()
+
+        # Corpo claro estilo Windows 11
+        _rounded_rect(cr, sx, sy, cw, ch, 10.0)
+        cr.set_source_rgba(0.953, 0.953, 0.953, 0.985)
+        cr.fill_preserve()
+        cr.set_source_rgba(0.0, 0.0, 0.0, 0.14)
+        cr.set_line_width(1.0)
+        cr.stroke()
+        return False
+
+    def _on_draw_grip(self, widget, cr: cairo.Context) -> bool:
+        alloc = widget.get_allocation()
+        gw, gh = 36.0, 3.5
+        gx = (alloc.width - gw) / 2.0
+        gy = (alloc.height - gh) / 2.0 + 1.0
+        _rounded_rect(cr, gx, gy, gw, gh, gh / 2.0)
+        cr.set_source_rgba(0.43, 0.43, 0.43, 0.78)
+        cr.fill()
+        return False
+
+    def _on_topbar_press(self, _widget, event) -> bool:
+        if event.button == 1:
+            self._drag_started_at = time.monotonic()
+            self.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+            return True
+        return False
+
+    def _on_focus_out(self, _widget, _event) -> bool:
+        if self._menu_open:
+            return False
+        now = time.monotonic()
+        if (now - self._shown_at) < 0.25 or (now - self._drag_started_at) < 0.35:
+            return False
+        self.hide_popup()
+        return False
+
+    def _on_key_press(self, _widget, event) -> bool:
+        kv = event.keyval
+        if kv == Gdk.KEY_Escape:
+            self.hide_popup()
+            return True
+        if kv in (Gdk.KEY_Down, Gdk.KEY_Tab):
+            if self._card_widgets:
+                self._select_index((self._selected_idx + 1) % len(self._card_widgets))
+            return True
+        if kv in (Gdk.KEY_Up, Gdk.KEY_ISO_Left_Tab):
+            if self._card_widgets:
+                self._select_index((self._selected_idx - 1) % len(self._card_widgets))
+            return True
+        if kv in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+            item = self._current_item()
+            if item is not None:
+                self._paste_item(item)
+            return True
+        if kv in (Gdk.KEY_Delete, Gdk.KEY_BackSpace):
+            item = self._current_item()
+            if item is not None:
+                self.store.delete(item["id"])
+                self.rebuild_list()
+            return True
+        return False
+
+    def _current_item(self) -> dict | None:
+        if 0 <= self._selected_idx < len(self._card_widgets):
+            return self._card_widgets[self._selected_idx][0]
+        return None
+
+    def _select_index(self, idx: int, ensure_visible: bool = True) -> None:
+        if not self._card_widgets:
+            self._selected_idx = 0
+            return
+        idx = max(0, min(idx, len(self._card_widgets) - 1))
+        self._selected_idx = idx
+        for i, (_item, eb) in enumerate(self._card_widgets):
+            ctx = eb.get_style_context()
+            if i == idx:
+                ctx.add_class("selected")
+            else:
+                ctx.remove_class("selected")
+        if ensure_visible:
+            target = self._card_widgets[idx][1]
+            GLib.idle_add(self._scroll_to_widget, target)
+
+    def _scroll_to_widget(self, widget: Gtk.Widget) -> bool:
+        try:
+            vadj = self.scroll.get_vadjustment()
+            if vadj is None:
+                return False
+            coords = widget.translate_coordinates(self.list_box, 0, 0)
+            if coords is None:
+                return False
+            _x, wy = coords
+            wh = widget.get_allocated_height()
+            val = vadj.get_value()
+            page = vadj.get_page_size()
+            if wy < val:
+                vadj.set_value(max(0.0, wy - 4))
+            elif wy + wh > val + page:
+                vadj.set_value(min(max(0.0, vadj.get_upper() - page), wy + wh - page + 6))
+        except Exception:
+            pass
+        return False
+
+    def rebuild_list(self) -> None:
+        for child in self.list_box.get_children():
+            self.list_box.remove(child)
+        self._card_widgets = []
+
+        items = self.store.get_all()
+        self.btn_clear.set_sensitive(self.store.has_unpinned())
+
+        if not items:
+            empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            empty.set_valign(Gtk.Align.CENTER)
+            empty.set_halign(Gtk.Align.CENTER)
+            empty.set_margin_top(92)
+            empty.set_margin_bottom(60)
+            t1 = Gtk.Label(label="Sua área de transferência está vazia")
+            t1.get_style_context().add_class("clip-empty-title")
+            t2 = Gtk.Label(label="Copie textos ou imagens (Ctrl+C)\npara vê-los aqui.")
+            t2.set_justify(Gtk.Justification.CENTER)
+            t2.get_style_context().add_class("clip-empty-sub")
+            empty.pack_start(t1, False, False, 0)
+            empty.pack_start(t2, False, False, 0)
+            self.list_box.pack_start(empty, True, True, 0)
+            self.list_box.show_all()
+            return
+
+        if self._selected_idx >= len(items):
+            self._selected_idx = len(items) - 1
+        if self._selected_idx < 0:
+            self._selected_idx = 0
+
+        for idx, item in enumerate(items):
+            card = self._build_card(idx, item)
+            self.list_box.pack_start(card, False, False, 0)
+            self._card_widgets.append((item, card))
+
+        self._select_index(self._selected_idx, ensure_visible=False)
+        self.list_box.show_all()
+
+    def _build_card(self, idx: int, item: dict) -> Gtk.EventBox:
+        eb = Gtk.EventBox()
+        eb.get_style_context().add_class("clip-card")
+        eb.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.ENTER_NOTIFY_MASK)
+        eb.connect("button-press-event", self._on_card_click, idx, item)
+
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        row.set_margin_start(12)
+        row.set_margin_end(6)
+        row.set_margin_top(8)
+        row.set_margin_bottom(8)
+        eb.add(row)
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        content.set_valign(Gtk.Align.START)
+        row.pack_start(content, True, True, 0)
+
+        if item.get("kind") == "image":
+            img_path = self.store.image_path(item)
+            try:
+                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(img_path), 256, 108, True)
+                img = Gtk.Image.new_from_pixbuf(pb)
+                img.set_halign(Gtk.Align.START)
+                content.pack_start(img, False, False, 0)
+            except Exception:
+                lbl_err = Gtk.Label(label="[Imagem indisponível]")
+                lbl_err.set_xalign(0)
+                lbl_err.get_style_context().add_class("clip-meta")
+                content.pack_start(lbl_err, False, False, 0)
+
+            w = item.get("width") or 0
+            h = item.get("height") or 0
+            meta_txt = f"{w}×{h} • Imagem" if (w and h) else "Imagem"
+            meta = Gtk.Label(label=meta_txt)
+            meta.set_xalign(0)
+            meta.get_style_context().add_class("clip-meta")
+            content.pack_start(meta, False, False, 0)
+        else:
+            raw_txt = (item.get("text") or "").replace("\r\n", "\n").replace("\r", "\n")
+            display_txt = " ".join(line.strip() for line in raw_txt.split("\n") if line.strip())
+            if not display_txt:
+                display_txt = raw_txt.strip()
+            if len(display_txt) > 360:
+                display_txt = display_txt[:360] + "…"
+            lbl = Gtk.Label(label=display_txt)
+            lbl.set_xalign(0)
+            lbl.set_yalign(0)
+            lbl.set_line_wrap(True)
+            lbl.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+            lbl.set_lines(3)
+            lbl.set_ellipsize(Pango.EllipsizeMode.END)
+            lbl.set_max_width_chars(34)
+            lbl.set_size_request(-1, 56)
+            lbl.get_style_context().add_class("clip-text")
+            content.pack_start(lbl, True, True, 0)
+
+        # Coluna direita: menu "..." em cima, alfinete (pin) embaixo
+        actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        actions.set_valign(Gtk.Align.FILL)
+        row.pack_end(actions, False, False, 0)
+
+        btn_menu = Gtk.Button()
+        btn_menu.set_relief(Gtk.ReliefStyle.NONE)
+        btn_menu.set_can_focus(False)
+        btn_menu.set_tooltip_text("Mais opções")
+        btn_menu.get_style_context().add_class("clip-icon-btn")
+        dots = Gtk.DrawingArea()
+        dots.set_size_request(26, 26)
+        dots.connect("draw", lambda _w, cr: (_draw_dots_icon(cr, 13.0, 13.0), False)[1])
+        btn_menu.add(dots)
+        btn_menu.connect("button-press-event", self._on_menu_btn_press, item)
+        actions.pack_start(btn_menu, False, False, 0)
+
+        spacer = Gtk.Box()
+        actions.pack_start(spacer, True, True, 0)
+
+        pinned = bool(item.get("pinned"))
+        btn_pin = Gtk.Button()
+        btn_pin.set_relief(Gtk.ReliefStyle.NONE)
+        btn_pin.set_can_focus(False)
+        btn_pin.set_tooltip_text("Desafixar" if pinned else "Fixar")
+        btn_pin.get_style_context().add_class("clip-icon-btn")
+        pin_area = Gtk.DrawingArea()
+        pin_area.set_size_request(26, 26)
+        pin_area.connect("draw", lambda _w, cr, p=pinned: (_draw_pin_icon(cr, 13.0, 13.0, p), False)[1])
+        btn_pin.add(pin_area)
+        btn_pin.connect("button-press-event", self._on_pin_btn_press, item)
+        actions.pack_end(btn_pin, False, False, 0)
+
+        return eb
+
+    def _on_card_click(self, _widget, event, idx: int, item: dict) -> bool:
+        if event.button == 1:
+            self._select_index(idx, ensure_visible=False)
+            self._paste_item(item)
+            return True
+        if event.button == 3:
+            self._select_index(idx, ensure_visible=False)
+            self._open_item_menu(event, item)
+            return True
+        return False
+
+    def _on_menu_btn_press(self, _widget, event, item: dict) -> bool:
+        if event.button == 1:
+            self._open_item_menu(event, item)
+            return True
+        return False
+
+    def _on_pin_btn_press(self, _widget, event, item: dict) -> bool:
+        if event.button == 1:
+            self.store.toggle_pin(item["id"])
+            self.rebuild_list()
+            return True
+        return False
+
+    def _open_item_menu(self, event, item: dict) -> None:
+        menu = Gtk.Menu()
+        self._menu_open = True
+
+        mi_paste = Gtk.MenuItem.new_with_label("Colar")
+        mi_paste.connect("activate", lambda *_: self._paste_item(item))
+        menu.append(mi_paste)
+
+        mi_copy = Gtk.MenuItem.new_with_label("Copiar (sem colar)")
+        mi_copy.connect("activate", lambda *_: (self._put_on_clipboard(item), self.hide_popup()))
+        menu.append(mi_copy)
+
+        menu.append(Gtk.SeparatorMenuItem())
+
+        pin_label = "Desafixar" if item.get("pinned") else "Fixar"
+        mi_pin = Gtk.MenuItem.new_with_label(pin_label)
+        mi_pin.connect("activate", lambda *_: (self.store.toggle_pin(item["id"]), self.rebuild_list()))
+        menu.append(mi_pin)
+
+        mi_del = Gtk.MenuItem.new_with_label("Excluir")
+        mi_del.connect("activate", lambda *_: (self.store.delete(item["id"]), self.rebuild_list()))
+        menu.append(mi_del)
+
+        def _on_deactivate(*_args) -> None:
+            GLib.timeout_add(80, lambda: setattr(self, "_menu_open", False) or False)
+
+        menu.connect("deactivate", _on_deactivate)
+        menu.show_all()
+        menu.popup_at_pointer(event)
+
+    def _on_clear_all(self, *_args) -> None:
+        self.store.clear_unpinned()
+        self._selected_idx = 0
+        self.rebuild_list()
+
+    # --- Monitoramento da area de transferencia ---
+    def _initial_capture(self) -> bool:
+        self._trigger_capture()
+        return False
+
+    def _on_owner_change(self, _cb, _event) -> None:
+        self._schedule_capture()
+
+    def _schedule_capture(self) -> None:
+        if self._monitoring_paused or time.monotonic() < self._ignore_until:
+            return
+        if self._debounce_id:
+            GLib.source_remove(self._debounce_id)
+        self._debounce_id = GLib.timeout_add(90, self._trigger_capture)
+
+    def _trigger_capture(self) -> bool:
+        self._debounce_id = 0
+        if self._monitoring_paused or time.monotonic() < self._ignore_until:
+            return False
+        try:
+            self.clipboard.request_targets(self._on_targets)
+        except Exception as exc:
+            log_line(f"request_targets erro: {exc}")
+        return False
+
+    def _on_targets(self, _cb, targets, _data=None) -> None:
+        if self._monitoring_paused or time.monotonic() < self._ignore_until:
+            return
+        names = [t.name() for t in (targets or [])]
+        if not names:
+            return
+        # Ignora gerenciadores de senha
+        if any("passwordmanagerhint" in n.lower() for n in names):
+            return
+        has_image = any(n.startswith("image/") for n in names)
+        has_text = any(n in ("UTF8_STRING", "text/plain", "text/plain;charset=utf-8", "STRING") for n in names)
+
+        if has_image and not has_text:
+            self.clipboard.request_image(self._on_image_received)
+        elif has_text:
+            self.clipboard.request_text(lambda c, txt, d=None: self._on_text_received(txt, fallback_image=has_image))
+        elif has_image:
+            self.clipboard.request_image(self._on_image_received)
+
+    def _on_text_received(self, text: str | None, fallback_image: bool = False) -> None:
+        if self._monitoring_paused or time.monotonic() < self._ignore_until:
+            return
+        if text and text.strip():
+            changed, _ = self.store.add_text(text)
+            if changed:
+                self._selected_idx = 0
+                if self.get_visible():
+                    self.rebuild_list()
+        elif fallback_image:
+            self.clipboard.request_image(self._on_image_received)
+
+    def _on_image_received(self, _cb, pixbuf, _data=None) -> None:
+        if self._monitoring_paused or time.monotonic() < self._ignore_until:
+            return
+        if pixbuf is None:
+            return
+        try:
+            ok, buf = pixbuf.save_to_bufferv("png", [], [])
+            if ok and buf:
+                changed, _ = self.store.add_image_bytes(buf, pixbuf.get_width(), pixbuf.get_height())
+                if changed:
+                    self._selected_idx = 0
+                    if self.get_visible():
+                        self.rebuild_list()
+        except Exception as exc:
+            log_line(f"erro ao salvar pixbuf: {exc}")
+
+    def _wayland_watch_loop(self) -> None:
+        try:
+            self._wayland_proc = subprocess.Popen(
+                ["wl-paste", "--watch", "sh", "-c", "printf 'c\\n'"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+                bufsize=1,
+            )
+            assert self._wayland_proc.stdout is not None
+            for _line in self._wayland_proc.stdout:
+                if self._wayland_stop.is_set():
+                    break
+                if not self._monitoring_paused and time.monotonic() >= self._ignore_until:
+                    GLib.idle_add(self._schedule_capture)
+        except Exception:
+            pass
+
+    # --- Colagem segura na janela anterior ---
+    def _save_active_window(self) -> None:
+        self._saved_wid = ""
+        self._saved_wclass = ""
+        if is_wayland() or not shutil.which("xdotool"):
+            return
+        try:
+            cp = subprocess.run(["xdotool", "getactivewindow"], capture_output=True, text=True, timeout=0.8)
+            wid = cp.stdout.strip()
+            if wid:
+                self._saved_wid = wid
+                if shutil.which("xprop"):
+                    xp = subprocess.run(["xprop", "-id", wid, "WM_CLASS"], capture_output=True, text=True, timeout=0.8)
+                    self._saved_wclass = xp.stdout.lower()
+        except Exception:
+            pass
+
+    def _put_on_clipboard(self, item: dict) -> bool:
+        self._ignore_until = time.monotonic() + 1.2
+        if item.get("kind") == "image":
+            p = self.store.image_path(item)
+            if not p.is_file():
+                return False
+            if is_wayland() and shutil.which("wl-copy"):
+                try:
+                    subprocess.run(
+                        ["wl-copy", "-t", "image/png"],
+                        input=p.read_bytes(),
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                        close_fds=True, timeout=2.0, check=False,
+                    )
+                    return True
+                except Exception:
+                    return False
+            try:
+                pb = GdkPixbuf.Pixbuf.new_from_file(str(p))
+                self.clipboard.set_image(pb)
+                self.clipboard.store()
+                return True
+            except Exception as exc:
+                log_line(f"set_image erro: {exc}")
+                return False
+        else:
+            text = item.get("text") or ""
+            if is_wayland() and shutil.which("wl-copy"):
+                try:
+                    subprocess.run(
+                        ["wl-copy"],
+                        input=text.encode("utf-8"),
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                        close_fds=True, timeout=2.0, check=False,
+                    )
+                    return True
+                except Exception:
+                    return False
+            try:
+                self.clipboard.set_text(text, -1)
+                self.clipboard.store()
+                return True
+            except Exception as exc:
+                log_line(f"set_text erro: {exc}")
+                return False
+
+    def _paste_item(self, item: dict) -> None:
+        if not self._put_on_clipboard(item):
+            self.hide_popup()
+            return
+        wid = self._saved_wid
+        wclass = self._saved_wclass
+        self.hide_popup()
+        # Thread separada para NAO bloquear o main loop GTK (necessario para atender SelectionRequest X11)
+        threading.Thread(target=self._send_paste_keys, args=(wid, wclass), daemon=True).start()
+
+    def _send_paste_keys(self, wid: str, wclass: str) -> None:
+        time.sleep(0.11)
+        if not is_wayland():
+            if not shutil.which("xdotool"):
+                return
+            try:
+                if wid:
+                    cur = subprocess.run(["xdotool", "getactivewindow"], capture_output=True, text=True, timeout=0.6)
+                    if cur.stdout.strip() != wid:
+                        subprocess.run(
+                            ["xdotool", "windowactivate", "--sync", wid],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            timeout=1.0, check=False,
+                        )
+                        time.sleep(0.05)
+                shortcut = "ctrl+shift+v" if any(t in wclass for t in MODERN_TERMINALS) else "ctrl+v"
+                subprocess.run(
+                    ["xdotool", "key", "--clearmodifiers", shortcut],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    timeout=1.5, check=False,
+                )
+            except Exception as exc:
+                log_line(f"erro xdotool paste: {exc}")
+        else:
+            ensure_ydotoold_socket()
+            if not shutil.which("ydotool"):
+                return
+            try:
+                help_cp = subprocess.run(["ydotool", "key", "--help"], capture_output=True, text=True, timeout=1.0)
+                if "--repeat" in (help_cp.stdout + help_cp.stderr):
+                    cmd = ["ydotool", "key", "--delay", "0", "ctrl+v"]
+                else:
+                    cmd = ["ydotool", "key", "29:1", "47:1", "47:0", "29:0"]
+                subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1.5, check=False)
+            except Exception as exc:
+                log_line(f"erro ydotool paste: {exc}")
+
+    # --- Posicionamento e visibilidade ---
+    def _position_near_pointer(self) -> None:
+        display = Gdk.Display.get_default()
+        if display is None:
+            self.move(300, 200)
+            return
+        px, py = 300, 200
+        geom = None
+        try:
+            seat = display.get_default_seat()
+            if seat is not None:
+                ptr = seat.get_pointer()
+                if ptr is not None:
+                    _scr, px, py = ptr.get_position()
+                    mon = display.get_monitor_at_point(px, py)
+                    if mon is not None:
+                        geom = mon.get_workarea()
+        except Exception:
+            pass
+        if geom is None and display.get_n_monitors() > 0:
+            geom = display.get_monitor(0).get_workarea()
+
+        x = px - self.WIN_W // 2
+        y = py - 24
+        if geom is not None:
+            margin = 16 - self.SHADOW
+            min_x = geom.x + margin
+            max_x = geom.x + geom.width - self.WIN_W - margin
+            min_y = geom.y + margin
+            max_y = geom.y + geom.height - self.WIN_H - margin
+            x = max(min_x, min(x, max_x))
+            y = max(min_y, min(y, max_y))
+        self.move(int(x), int(y))
+
+    def show_popup(self) -> None:
+        if not self.get_visible():
+            self._save_active_window()
+        self._selected_idx = 0
+        self.rebuild_list()
+        self._position_near_pointer()
+        self._shown_at = time.monotonic()
+        self.show_all()
+        self.set_keep_above(True)
+        self.present()
+        vadj = self.scroll.get_vadjustment()
+        if vadj is not None:
+            vadj.set_value(0.0)
+
+    def hide_popup(self) -> None:
+        self._menu_open = False
+        self.hide()
+
+    def handle_toggle(self) -> None:
+        if self.get_visible():
+            self.hide_popup()
+        else:
+            self.show_popup()
+
+    def set_paused(self, paused: bool) -> None:
+        self._monitoring_paused = paused
+        if not paused:
+            self._ignore_until = time.monotonic() + 0.18
+
+    def quit_app(self) -> None:
+        self._wayland_stop.set()
+        if self._wayland_proc is not None:
+            try:
+                self._wayland_proc.terminate()
+            except OSError:
+                pass
+        try:
+            if SOCK_PATH.exists():
+                SOCK_PATH.unlink()
+        except OSError:
+            pass
+        Gtk.main_quit()
+
+
+def start_ipc_server(app: ClipboardOverlay) -> socket.socket:
+    try:
+        if SOCK_PATH.exists():
+            SOCK_PATH.unlink()
+    except OSError:
+        pass
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(str(SOCK_PATH))
+    os.chmod(SOCK_PATH, 0o600)
+    srv.listen(8)
+
+    def _dispatch(cmd: str) -> str:
+        c = cmd.strip().lower()
+        if c == "toggle":
+            GLib.idle_add(app.handle_toggle)
+            return "ok\n"
+        if c == "show":
+            GLib.idle_add(app.show_popup)
+            return "ok\n"
+        if c == "hide":
+            GLib.idle_add(app.hide_popup)
+            return "ok\n"
+        if c == "pause":
+            GLib.idle_add(app.set_paused, True)
+            return "ok\n"
+        if c == "resume":
+            GLib.idle_add(app.set_paused, False)
+            return "ok\n"
+        if c == "quit":
+            GLib.idle_add(app.quit_app)
+            return "ok\n"
+        if c == "status":
+            state = "paused" if app._monitoring_paused else "running"
+            return f"state={state} items={len(app.store.get_all())}\n"
+        return "err\n"
+
+    def _serve() -> None:
+        while True:
+            try:
+                conn, _ = srv.accept()
+            except OSError:
+                return
+            try:
+                conn.settimeout(1.0)
+                data = conn.recv(128).decode("utf-8", "ignore")
+                reply = _dispatch(data)
+                conn.sendall(reply.encode("utf-8"))
+            except Exception:
+                pass
+            finally:
+                try:
+                    conn.close()
+                except OSError:
+                    pass
+
+    threading.Thread(target=_serve, daemon=True).start()
+    return srv
+
+
+def send_ipc(cmd: str) -> str | None:
+    if not SOCK_PATH.exists():
+        return None
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(0.5)
+    try:
+        s.connect(str(SOCK_PATH))
+        s.sendall((cmd + "\n").encode("utf-8"))
+        return s.recv(128).decode("utf-8", "ignore").strip()
+    except OSError:
+        return None
+    finally:
+        s.close()
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if "--quit" in args:
+        send_ipc("quit")
+        return 0
+    if "--status" in args:
+        res = send_ipc("status")
+        if res is not None:
+            print(res)
+            return 0
+        print("state=stopped")
+        return 1
+    if "--toggle" in args:
+        if send_ipc("toggle") is not None:
+            return 0
+    elif "--show" in args:
+        if send_ipc("show") is not None:
+            return 0
+    elif "--daemon" in args:
+        if send_ipc("status") is not None:
+            return 0
+
+    store = HistoryStore()
+    app = ClipboardOverlay(store)
+    srv = start_ipc_server(app)
+
+    signal.signal(signal.SIGTERM, lambda *_: GLib.idle_add(app.quit_app))
+    signal.signal(signal.SIGINT, lambda *_: GLib.idle_add(app.quit_app))
+
+    if "--show" in args or "--toggle" in args:
+        GLib.idle_add(app.show_popup)
+
+    try:
+        Gtk.main()
+    finally:
+        try:
+            srv.close()
+        except OSError:
+            pass
+        try:
+            if SOCK_PATH.exists():
+                SOCK_PATH.unlink()
+        except OSError:
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''
+
+CLIPBOARD_TOGGLE_SCRIPT = r'''#!/usr/bin/env bash
+# WinTools - alterna janela flutuante do historico da area de transferencia (Win+V)
+set -euo pipefail
+export PATH="@BIN@:/usr/local/bin:/usr/bin:/bin"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export LANG="${LANG:-pt_BR.UTF-8}"
+export LC_CTYPE="${LC_CTYPE:-$LANG}"
+
+APP="@BIN@/wintools-clipboard"
+SOCK="$XDG_RUNTIME_DIR/wintools-clipboard.sock"
+LOG="$HOME/.cache/wintools-clipboard.log"
+
+mkdir -p "$HOME/.cache"
+
+if [ ! -x "$APP" ]; then
+  command -v notify-send >/dev/null 2>&1 && \
+    notify-send -a WinTools "Histórico (Win+V)" "Histórico não instalado. Rode o WinTools > Instalar/Reparar." || true
+  exit 1
+fi
+
+if [ -S "$SOCK" ]; then
+  if python3 - "$SOCK" <<'PY' 2>/dev/null
+import socket, sys
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.settimeout(0.4)
+try:
+    s.connect(sys.argv[1])
+    s.sendall(b"toggle\n")
+    resp = s.recv(64)
+    sys.exit(0 if resp else 1)
+finally:
+    s.close()
+PY
+  then
+    exit 0
+  fi
+  rm -f "$SOCK"
+fi
+
+nohup "$APP" --show </dev/null >>"$LOG" 2>&1 &
+disown || true
+'''
+
+CLIPBOARD_DESKTOP = """[Desktop Entry]
 Type=Application
-Name=WinTools - CopyQ (historico)
-Exec=copyq --start-server
-Icon=copyq
+Name=WinTools - Histórico (Win+V)
+Exec=@BIN@/wintools-clipboard --daemon
+Icon=edit-paste
 Terminal=false
 X-GNOME-Autostart-enabled=true
 """
@@ -3417,7 +4826,7 @@ def terminal_cmd(command: str) -> bool:
 # Etapas de instalacao
 # ---------------------------------------------------------------------------
 def ensure_dirs() -> None:
-    for d in (BIN, DATA, WHISPER_DIR, CONFIG_DIR, HOME / ".config" / "autostart",
+    for d in (BIN, DATA, WHISPER_DIR, CLIP_DIR, CONFIG_DIR, HOME / ".config" / "autostart",
               HOME / ".config" / "systemd" / "user"):
         d.mkdir(parents=True, exist_ok=True)
 
@@ -3570,12 +4979,28 @@ def write_scripts(r: Runner) -> None:
     (BIN / "dictation-toggle").write_text(render_script(DICTATION_SCRIPT), encoding="utf-8")
     (BIN / "wintools-snip").write_text(SNIP_SCRIPT, encoding="utf-8")
     (BIN / "ocr-area").write_text(render_script(OCR_SCRIPT), encoding="utf-8")
-    for name in ("wintools-dictation", "dictation-toggle", "wintools-snip", "ocr-area"):
+    (BIN / "wintools-clipboard").write_text(CLIPBOARD_APP_SCRIPT, encoding="utf-8")
+    (BIN / "clipboard-toggle").write_text(render_script(CLIPBOARD_TOGGLE_SCRIPT), encoding="utf-8")
+    for name in (
+        "wintools-dictation",
+        "dictation-toggle",
+        "wintools-snip",
+        "ocr-area",
+        "wintools-clipboard",
+        "clipboard-toggle",
+    ):
         (BIN / name).chmod(0o755)
     unit = HOME / ".config" / "systemd" / "user" / "ydotoold.service"
     unit.write_text(YDOTOOLD_UNIT, encoding="utf-8")
-    (HOME / ".config" / "autostart" / "wintools-copyq.desktop").write_text(
-        COPYQ_DESKTOP, encoding="utf-8")
+    (HOME / ".config" / "autostart" / "wintools-clipboard.desktop").write_text(
+        render_script(CLIPBOARD_DESKTOP), encoding="utf-8")
+    old_copyq = HOME / ".config" / "autostart" / "wintools-copyq.desktop"
+    if old_copyq.exists():
+        try:
+            old_copyq.unlink()
+            r.log("==> Removido autostart legado: " + str(old_copyq))
+        except OSError:
+            pass
     r.log("==> Scripts e servicos de usuario escritos.")
 
 
@@ -3599,15 +5024,68 @@ def install_launcher(r: Runner) -> None:
 
 
 def setup_services(r: Runner) -> None:
+    import socket  # noqa: PLC0415
+
     r.run(["systemctl", "--user", "daemon-reload"], check=False, quiet=True)
     r.run(["systemctl", "--user", "enable", "--now", "ydotoold.service"], check=False, quiet=True)
+
+    runtime_dir = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+
+    # Encerra o CopyQ legado se estiver em execucao segurando a area de transferencia
     if shutil.which("copyq"):
-        r.run(["pgrep", "-f", "copyq -s"], check=False, quiet=True)
-        cp = r.run(["pgrep", "-f", "[c]opyq -s"], check=False, quiet=True)
-        if cp.returncode != 0:
-            subprocess.Popen(["copyq", "--start-server"], start_new_session=True,
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            time.sleep(1.2)
+        cp_copyq = r.run(["pgrep", "-f", "[c]opyq"], check=False, quiet=True)
+        if cp_copyq.returncode == 0:
+            r.run(["copyq", "exit"], check=False, quiet=True)
+            time.sleep(0.3)
+
+    # Reinicia o widget de ditado Win+H na proxima abertura com os hooks atualizados
+    dict_sock = runtime_dir / "wintools-dictation.sock"
+    if dict_sock.exists():
+        try:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.settimeout(0.4)
+            try:
+                s.connect(str(dict_sock))
+                s.sendall(b"quit\n")
+                s.recv(64)
+            finally:
+                s.close()
+        except OSError:
+            pass
+
+    clip_sock = runtime_dir / "wintools-clipboard.sock"
+    if clip_sock.exists():
+        try:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.settimeout(0.4)
+            try:
+                s.connect(str(clip_sock))
+                s.sendall(b"quit\n")
+                s.recv(64)
+            finally:
+                s.close()
+        except OSError:
+            pass
+        for _ in range(10):
+            if not clip_sock.exists():
+                break
+            time.sleep(0.08)
+
+    clip_bin = BIN / "wintools-clipboard"
+    if clip_bin.exists() and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        try:
+            subprocess.Popen(
+                [str(clip_bin), "--daemon"],
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            for _ in range(10):
+                if clip_sock.exists():
+                    break
+                time.sleep(0.08)
+        except OSError:
+            pass
     r.log("==> Servicos de usuario iniciados.")
 
 
@@ -3648,7 +5126,7 @@ def setup_keybindings(r: Runner) -> None:
         (KB_DICT, "Ditado (Win+H)", str(BIN / "dictation-toggle"), "<Super>h"),
         (KB_SNIP, "Captura de tela (Win+Shift+S)", str(BIN / "wintools-snip"), "<Super><Shift>s"),
         (KB_OCR, "Extrair texto da tela (Win+Shift+T)", str(BIN / "ocr-area"), "<Super><Shift>t"),
-        (KB_CLIP, "Historico da area de transferencia (Win+V)", "copyq toggle", "<Super>v"),
+        (KB_CLIP, "Historico da area de transferencia (Win+V)", str(BIN / "clipboard-toggle"), "<Super>v"),
     ]
     for key, name, command, binding in entries:
         schema_path = KB_SCHEMA + ":" + KB_BASE + key + "/"
@@ -3714,9 +5192,32 @@ def check_all() -> list[tuple[str, bool, str]]:
     short = ", ".join(x for x in langs.split() if x in ("por", "eng", "osd")) or (
         "instalado" if tess else "ausente")
     item("Tesseract + idioma PT", bool(tess and "por" in langs), short)
-    item("CopyQ", bool(shutil.which("copyq")), shutil.which("copyq") or "ausente")
-    cpq = subprocess.run(["pgrep", "-f", "[c]opyq -s"], capture_output=True)
-    item("CopyQ em execucao", cpq.returncode == 0, "servidor ativo" if cpq.returncode == 0 else "servidor parado")
+    clip_active = False
+    clip_detail = "daemon parado"
+    runtime_dir = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+    clip_sock = runtime_dir / "wintools-clipboard.sock"
+    if clip_sock.exists():
+        import socket  # noqa: PLC0415
+        try:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.settimeout(0.4)
+            try:
+                s.connect(str(clip_sock))
+                s.sendall(b"status\n")
+                resp = s.recv(128).decode("utf-8", "ignore").strip()
+                if resp.startswith("state="):
+                    clip_active = True
+                    clip_detail = resp
+            finally:
+                s.close()
+        except OSError:
+            pass
+    if not clip_active:
+        cp_clip = subprocess.run(["pgrep", "-f", "[w]intools-clipboard"], capture_output=True)
+        if cp_clip.returncode == 0:
+            clip_active = True
+            clip_detail = "ativo"
+    item("Historico Win+V em execucao", clip_active, clip_detail)
     audio_tools = {t: bool(shutil.which(t)) for t in ("pw-cat", "parec", "sox")}
     audio_ok = any(audio_tools.values())
     item("Captura de audio", audio_ok,
@@ -3740,7 +5241,14 @@ def check_all() -> list[tuple[str, bool, str]]:
     item("Motor faster-whisper", fw_ok, fw_detail)
     item("Modelo Whisper PT-BR", whisper_model_present(), str(WHISPER_DIR))
 
-    for name in ("wintools-dictation", "dictation-toggle", "wintools-snip", "ocr-area"):
+    for name in (
+        "wintools-dictation",
+        "dictation-toggle",
+        "wintools-snip",
+        "ocr-area",
+        "wintools-clipboard",
+        "clipboard-toggle",
+    ):
         p = BIN / name
         item("Script " + name, p.exists() and os.access(p, os.X_OK), str(p))
 
@@ -3917,8 +5425,9 @@ Todas as capturas são copiadas para a área de transferência e salvas em Image
 Abre a mesma barra já no modo <b>Extrator de texto (OCR)</b>: arraste sobre a área ou clique em "Ler esta tela", selecione as palavras e pressione <b>Ctrl+C</b> ou <b>Enter</b>.
 
 <b>4) Histórico - Win+V</b>
-Pressione <b>Win+V</b> para abrir o histórico do CopyQ.
-Clique em um item para recolocá-lo na área de transferência.
+Pressione <b>Win+V</b> para abrir o painel flutuante estilo Windows 11 com textos e imagens copiados.
+Clique em um item (ou use <b>↑/↓</b> e <b>Enter</b>) para colar automaticamente na janela anterior.
+Use o alfinete para <b>fixar</b> itens importantes, <b>⋯</b> para mais opções e <b>Limpar tudo</b> para remover os não fixados.
 
 <b>Dicas</b>
 - Use "Verificar" para ver o que falta.
@@ -3941,7 +5450,7 @@ Clique em um item para recolocá-lo na área de transferência.
 Instalador/reparador das ferramentas estilo Windows para GNOME em
 Ubuntu/Debian/Zorin (apt), Fedora (dnf), Arch/CachyOS/Manjaro (pacman)
 e openSUSE (zypper).\n\n
-Componentes: Whisper offline (faster-whisper + Silero VAD), Tesseract OCR e CopyQ.\n\n
+Componentes: Whisper offline (faster-whisper + Silero VAD), Tesseract OCR e painel flutuante de histórico (Win+V).\n\n
 Código: <b>{GLib.markup_escape_text(str(Path(__file__).resolve()))}</b>""")
             about.set_line_wrap(True)
             about.set_xalign(0)

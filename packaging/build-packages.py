@@ -23,10 +23,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 BUILD_TS = int(time.time())
 MAINTAINER = "TyagoAlves <wintools@users.noreply.github.com>"
-DESC = "Ferramentas estilo Windows no Linux: Win+H (ditado), Win+Shift+S (print), Win+Shift+T (OCR) e Win+V (historico)"
+DESC = "Ferramentas estilo Windows 11 no Linux: Win+H (ditado Whisper), Win+Shift+S (captura), Win+Shift+T (OCR) e Win+V (historico nativo)"
 
 SHIM = '#!/bin/sh\nexec python3 /usr/lib/wintools/wintools.py "$@"\n'
 DESKTOP = """[Desktop Entry]
@@ -98,7 +98,7 @@ Section: utils
 Priority: optional
 Architecture: all
 Maintainer: {MAINTAINER}
-Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, tesseract-ocr, tesseract-ocr-por, tesseract-ocr-eng, copyq, wl-clipboard, xclip, sox, ydotool, python3-venv, python3-pip, git, curl, unzip
+Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, tesseract-ocr, tesseract-ocr-por, tesseract-ocr-eng, wl-clipboard, xclip, xdotool, x11-utils, sox, ydotool, python3-venv, python3-pip, git, curl, unzip
 Description: {DESC}
  App grafico para instalar/reparar ditado por voz (Win+H), print/recorte
  (Win+Shift+S), OCR da tela (Win+Shift+T) e historico da area de transferencia (Win+V) no Linux.
@@ -144,7 +144,7 @@ def build_arch() -> Path:
     files = stage_files(stage)
     total = sum(f.stat().st_size for f in files)
     depends = ["python", "python-gobject", "python-cairo", "gtk3", "tesseract", "tesseract-data-por",
-               "tesseract-data-eng", "copyq", "wl-clipboard", "xclip", "sox",
+               "tesseract-data-eng", "xdotool", "wl-clipboard", "xclip", "sox",
                "ydotool", "git", "curl", "unzip", "python-pip"]
     pkginfo = "\n".join([
         "pkgname = wintools",
@@ -258,7 +258,7 @@ def build_apk() -> Path:
     files = stage_files(stage)
     total = sum(f.stat().st_size for f in files)
     depends = ["python3", "py3-gobject", "py3-cairo", "gtk+3.0", "tesseract-ocr", "tesseract-ocr-por",
-               "tesseract-ocr-eng", "copyq", "wl-clipboard", "xclip", "sox",
+               "tesseract-ocr-eng", "xdotool", "wl-clipboard", "xclip", "sox",
                "ydotool", "git", "curl", "unzip", "py3-pip"]
     dirs: set[str] = set()
     file_entries: list[tuple[str, bytes | None, int]] = []

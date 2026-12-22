@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WinTools: Win+H, Win+Shift+S, Win+Shift+T e Win+V no Linux</title>
-<meta name="description" content="Ditado por voz offline (Win+H), print/recorte (Win+Shift+S), extração de texto OCR multi-monitor (Win+Shift+T) e histórico da área de transferência (Win+V) no Linux.">
+<meta name="description" content="WinTools v2.0.0: ditado por voz offline (Win+H com faster-whisper), captura estilo Windows 11 (Win+Shift+S), extração OCR interativa (Win+Shift+T) e histórico da área de transferência nativo em GTK3 + Cairo (Win+V) no Linux.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪟</text></svg>">
 <script>
   (function () {
@@ -422,6 +422,11 @@
   .cta-band .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
   .cta-band small{display:block;margin-top:14px;color:#9db4d4}
 
+  .doc-table{width:100%;border-collapse:collapse;font-size:.87rem}
+  .doc-table th,.doc-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .doc-table th{color:var(--ink);font-weight:700;background:var(--surface-2)}
+  .doc-table tr:last-child td{border-bottom:none}
+  .table-wrap{overflow-x:auto}
   @media (max-width:960px){
     .project-grid{grid-template-columns:minmax(0, 1fr);gap:28px}
     aside.sidebar{position:static;max-height:none;overflow:visible}
@@ -455,31 +460,33 @@
       <div class="back-row"><a class="back-link" href="https://tyagoalves.github.io/projetos/">← Todos os projetos</a></div>
       <a class="cat-chip" href="#recursos">Aplicativos · Linux</a>
       <h1>WinTools: Win+H, Win+Shift+S, Win+Shift+T e Win+V no Linux</h1>
-      <p class="lead">Um instalador gráfico que traz para o Linux os atalhos que você já usa no Windows — ditar por voz offline, recortar a tela, extrair texto de imagens e consultar o histórico do Ctrl+C.</p>
+      <p class="lead">Um instalador gráfico que traz para o Linux os atalhos e painéis flutuantes do Windows 11 — 100% nativos em GTK3 + Cairo, sem CopyQ nem VOSK.</p>
       <div class="meta">
         <span>Por <span class="author">Tyago Alves</span></span><span class="sep">•</span>
-        <span>20/12/2026</span><span class="sep">•</span>
-        <span>3 min de leitura</span>
+        <span>22/12/2026</span><span class="sep">•</span>
+        <span>v2.0.0</span><span class="sep">•</span>
+        <span>4 min de leitura</span>
       </div>
 
       <figure class="cover">
         <img src="screenshots/01-painel.png" alt="Painel do WinTools com a tabela de status de cada componente">
-        <figcaption>Painel do WinTools: verifique cada componente, instale ou repare tudo com um clique. Na máquina de teste (GNOME), os 17 itens ficam OK.</figcaption>
+        <figcaption>Painel do WinTools v2.0.0: verifique cada componente, instale ou repare tudo com um clique. Na máquina de teste (GNOME), os 21 itens ficam OK.</figcaption>
       </figure>
 
       <div class="toc-pills" aria-label="Seções do WinTools">
         <a href="#recursos">Recursos</a>
         <a href="#telas">Telas</a>
         <a href="#tutorial">Tutorial</a>
+        <a href="#guia">Documentação v2.0</a>
         <a href="#baixar">Baixar</a>
         <a href="#faq">FAQ</a>
       </div>
 
       <div class="quick-grid">
-        <div class="quick-item"><span class="ic">🎤</span><b><kbd>Win</kbd>+<kbd>H</kbd> — Ditado</b><p>Fale e veja o texto aparecer onde o cursor estiver, 100% offline.</p></div>
-        <div class="quick-item"><span class="ic">🖼️</span><b><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> — Print</b><p>Recorte a tela como no Windows. A tecla <kbd>Print</kbd> continua valendo.</p></div>
-        <div class="quick-item"><span class="ic">🔤</span><b><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> — Extrair texto</b><p>Selecione uma área e cole o texto reconhecido com <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p></div>
-        <div class="quick-item"><span class="ic">🗂️</span><b><kbd>Win</kbd>+<kbd>V</kbd> — Histórico</b><p>Recupere textos, links e imagens que você copiou antes.</p></div>
+        <div class="quick-item"><span class="ic">🎤</span><b><kbd>Win</kbd>+<kbd>H</kbd> — Ditado</b><p>Janela flutuante com <code>faster-whisper</code> offline em PT-BR e pontuação automática.</p></div>
+        <div class="quick-item"><span class="ic">🖼️</span><b><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> — Captura</b><p>Barra estilo Windows 11 com 5 modos (retangular, janela, tela, livre e OCR).</p></div>
+        <div class="quick-item"><span class="ic">🔤</span><b><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> — OCR interativo</b><p>Selecione palavra por palavra na tela e cole com <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p></div>
+        <div class="quick-item"><span class="ic">🗂️</span><b><kbd>Win</kbd>+<kbd>V</kbd> — Histórico nativo</b><p>Painel flutuante estilo Windows 11 com textos, imagens, fixar e colagem automática.</p></div>
       </div>
 
       <section id="recursos">
@@ -491,7 +498,7 @@
             <div class="in">
               <span class="cat" style="color:var(--purple)">Ditado · Win+H</span>
               <h3>Fale e o texto aparece onde o cursor estiver</h3>
-              <p>Aperte <kbd>Win</kbd>+<kbd>H</kbd> para abrir a janela flutuante estilo Windows 11 com microfone animado: o texto é transcrito e digitado em tempo real com <code>faster-whisper</code> offline em PT-BR, com pontuação e acentuação automáticas.</p>
+              <p>Aperte <kbd>Win</kbd>+<kbd>H</kbd> para abrir a janela flutuante estilo Windows 11 com microfone animado: o texto é transcrito e digitado em tempo real com <code>faster-whisper</code> offline + Silero VAD em PT-BR (modelos <code>Base</code>, <code>Small</code> e <code>Turbo</code>), com pontuação automática e pausa inteligente do histórico <kbd>Win</kbd>+<kbd>V</kbd>.</p>
             </div>
           </article>
           <article class="post" id="recursos-print">
@@ -499,7 +506,7 @@
             <div class="in">
               <span class="cat" style="color:var(--red)">Print · Win+Shift+S</span>
               <h3>Recortar e anotar, como no Windows</h3>
-              <p><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> abre a barra de captura estilo Windows 11: recorte retangular (com dimensões e proporção), janela, tela inteira, recorte livre (PNG transparente) e extrator de texto OCR. A tecla <kbd>Print</kbd> continua abrindo a captura nativa do sistema.</p>
+              <p><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> abre a barra multi-monitor estilo Windows 11 com 5 modos: retangular (<code>1/R</code>, com dimensões e proporção), janela (<code>2/W</code>), tela inteira (<code>3/F</code>), recorte livre PNG transparente (<code>4/L</code>) e extrator OCR (<code>5/T</code>). Copia e salva em <code>Imagens/Capturas de tela</code>; a tecla <kbd>Print</kbd> segue nativa.</p>
             </div>
           </article>
           <article class="post" id="recursos-ocr">
@@ -507,15 +514,15 @@
             <div class="in">
               <span class="cat" style="color:var(--green)">OCR · Win+Shift+T</span>
               <h3>Da imagem direto para o texto copiado</h3>
-              <p><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> abre direto o extrator de texto interativo (multi-monitor no X11): selecione palavra por palavra na tela com Tesseract (PT+EN) e copie com <code>xclip</code>/<code>wl-copy</code>.</p>
+              <p><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> abre direto o extrator de texto interativo (multi-monitor no X11): arraste sobre o texto ou clique em “Ler esta tela”, selecione palavra por palavra com Tesseract (PT+EN), remova quebras de linha se quiser e copie com <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>Enter</kbd> via <code>xclip</code>/<code>wl-copy</code>.</p>
             </div>
           </article>
           <article class="post" id="recursos-historico">
             <img class="thumb" src="screenshots/03-sobre.png" alt="Aba Sobre do WinTools">
             <div class="in">
               <span class="cat" style="color:var(--blue)">Histórico · Win+V</span>
-              <h3>Copiou e perdeu? Nunca mais</h3>
-              <p>O CopyQ guarda textos, links e imagens com busca rápida. Um clique e o item volta para a área de transferência.</p>
+              <h3>Histórico nativo estilo Windows 11 (sem CopyQ)</h3>
+              <p>Novo painel flutuante em GTK3 + Cairo: textos e imagens com miniaturas, até 25 itens recentes + fixados com alfinete (preservados em “Limpar tudo”), menu <code>⋯</code>, atalhos (<kbd>↑</kbd>/<kbd>↓</kbd>, <kbd>Enter</kbd>, <kbd>Delete</kbd>, <kbd>Esc</kbd>), colagem automática na janela anterior (inclusive <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> em terminais) e proteção contra senhas.</p>
             </div>
           </article>
         </div>
@@ -564,51 +571,114 @@ wintools --install
 
 <span class="cmt"># rodando pelo .zip ou git clone:</span>
 ./abrir-wintools.sh --check
-./abrir-wintools.sh --install</code></pre>
+./abrir-wintools.sh --install
+python3 wintools.py --version</code></pre>
             <p class="note-muted">Em KDE e XFCE os scripts são instalados normalmente; basta associar os atalhos nas configurações do ambiente (há um botão para isso na aba “Como usar”).</p>
           </div>
         </div>
       </section>
 
+      <section id="guia">
+        <div class="sec-head"><h2>Novidades da v2.0.0 e referência completa<span class="dot">.</span></h2><a href="https://github.com/TyagoAlves/wintools/releases/tag/v2.0.0">Notas da release →</a></div>
+        <p class="sec-sub">Tudo o que mudou na v2.0.0, os atalhos internos de cada ferramenta, os arquivos criados no seu usuário e os comandos de terminal.</p>
+
+        <div class="callout" style="margin-top:0"><b>100% nativo em GTK3 + Cairo:</b> na v2.0.0 o WinTools aposenta de vez o CopyQ e o VOSK. Os três módulos interativos (<kbd>Win</kbd>+<kbd>H</kbd>, <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>/<kbd>T</kbd> e <kbd>Win</kbd>+<kbd>V</kbd>) agora usam janelas flutuantes leves próprias, integradas via socket Unix — mais rápidas, consistentes visualmente e 100% locais.</div>
+
+        <details class="clean-fold" open>
+          <summary>Atalhos internos de cada ferramenta</summary>
+          <div class="fold-body table-wrap">
+            <table class="doc-table">
+              <thead><tr><th>Ferramenta</th><th>Controle / Tecla</th><th>Ação</th></tr></thead>
+              <tbody>
+                <tr><td><b>Win+H</b> (Ditado)</td><td><kbd>Win</kbd>+<kbd>H</kbd> / microfone</td><td>Inicia, pausa/retoma a captura ou fecha a janela flutuante</td></tr>
+                <tr><td><b>Win+H</b> (Ditado)</td><td>Botão ⚙ / barra superior</td><td>Troca modelo (<code>Base</code> / <code>Small</code> / <code>Turbo</code>), pontuação automática ou arrasta o card</td></tr>
+                <tr><td><b>Win+Shift+S</b> (Captura)</td><td><kbd>1</kbd>/<kbd>R</kbd> · <kbd>2</kbd>/<kbd>W</kbd> · <kbd>3</kbd>/<kbd>F</kbd></td><td>Recorte retangular (com dimensões/proporção), janela ou tela inteira</td></tr>
+                <tr><td><b>Win+Shift+S</b> (Captura)</td><td><kbd>4</kbd>/<kbd>L</kbd> · <kbd>5</kbd>/<kbd>T</kbd></td><td>Recorte livre (PNG transparente) ou extrator de texto (OCR)</td></tr>
+                <tr><td><b>Win+Shift+T</b> (OCR)</td><td>Arrastar / “Ler esta tela”</td><td>Reconhece texto PT+EN e libera seleção palavra por palavra</td></tr>
+                <tr><td><b>Win+Shift+T</b> (OCR)</td><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>Copia o texto selecionado (opção de remover quebras de linha) ou cancela</td></tr>
+                <tr><td><b>Win+V</b> (Histórico)</td><td><kbd>↑</kbd> / <kbd>↓</kbd> / <kbd>Tab</kbd></td><td>Navega entre os cards do histórico</td></tr>
+                <tr><td><b>Win+V</b> (Histórico)</td><td>Clique / <kbd>Enter</kbd></td><td>Cola automaticamente na janela ativa anterior (<code>Ctrl+Shift+V</code> em terminais modernos)</td></tr>
+                <tr><td><b>Win+V</b> (Histórico)</td><td><kbd>Delete</kbd> / <kbd>BackSpace</kbd></td><td>Exclui o item selecionado (remove também o <code>.png</code> associado)</td></tr>
+                <tr><td><b>Win+V</b> (Histórico)</td><td>Alfinete / <code>⋯</code> / Limpar tudo</td><td>Fixa/desafixa, abre opções (<code>Colar</code>, <code>Copiar</code>, <code>Fixar</code>, <code>Excluir</code>) ou limpa não fixados</td></tr>
+                <tr><td><b>Win+V</b> (Histórico)</td><td><kbd>Esc</kbd> / clique fora / <code>✕</code></td><td>Fecha o painel flutuante</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details class="clean-fold">
+          <summary>Arquivos, configurações e logs criados no seu usuário</summary>
+          <div class="fold-body table-wrap">
+            <table class="doc-table">
+              <thead><tr><th>Caminho</th><th>Função</th></tr></thead>
+              <tbody>
+                <tr><td><code>~/.local/bin/wintools-dictation</code></td><td>Motor <code>faster-whisper</code> + Silero VAD + janela flutuante (<kbd>Win</kbd>+<kbd>H</kbd>)</td></tr>
+                <tr><td><code>~/.local/bin/dictation-toggle</code></td><td>Alterna o ditado via socket Unix</td></tr>
+                <tr><td><code>~/.local/bin/wintools-snip</code></td><td>Barra de captura estilo Windows 11 (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>)</td></tr>
+                <tr><td><code>~/.local/bin/ocr-area</code></td><td>Atalho direto para o extrator OCR (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>)</td></tr>
+                <tr><td><code>~/.local/bin/wintools-clipboard</code></td><td>Daemon e painel flutuante nativo do histórico (<kbd>Win</kbd>+<kbd>V</kbd>)</td></tr>
+                <tr><td><code>~/.local/bin/clipboard-toggle</code></td><td>Alterna o painel do histórico via socket Unix</td></tr>
+                <tr><td><code>~/.local/share/wintools/whisper-models/</code></td><td>Modelos offline PT-BR do <code>faster-whisper</code> (<code>Base</code>/<code>Small</code>/<code>Turbo</code>)</td></tr>
+                <tr><td><code>~/.local/share/wintools/clipboard/</code></td><td>Persistência do histórico (<code>history.json</code> + miniaturas <code>images/*.png</code>)</td></tr>
+                <tr><td><code>~/Imagens/Capturas de tela/</code></td><td>Prints salvos automaticamente pelo <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td></tr>
+                <tr><td><code>~/.config/wintools/dictation.json</code></td><td>Preferências do ditado (modelo ativo e pontuação automática)</td></tr>
+                <tr><td><code>~/.config/autostart/wintools-clipboard.desktop</code></td><td>Inicia o daemon do <kbd>Win</kbd>+<kbd>V</kbd> no login (substitui o legado <code>wintools-copyq.desktop</code>)</td></tr>
+                <tr><td><code>~/.config/systemd/user/ydotoold.service</code></td><td>Digitação/colagem via <code>uinput</code> no Wayland</td></tr>
+                <tr><td><code>~/.cache/wintools-dictation.log</code> · <code>wintools-clipboard.log</code></td><td>Logs de diagnóstico do ditado e do histórico</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details class="clean-fold">
+          <summary>Comandos de linha de comando (CLI)</summary>
+          <div class="fold-body">
+            <pre><code>wintools --check      <span class="cmt"># verifica todos os 21 itens (GNOME)</span>
+wintools --install    <span class="cmt"># instala/repara scripts, serviços, daemon e atalhos</span>
+wintools --tab=2      <span class="cmt"># abre a interface já na aba “Como usar”</span>
+wintools --version    <span class="cmt"># exibe a versão instalada (2.0.0)</span></code></pre>
+            <p class="note-muted">Os daemons também aceitam <code>--daemon</code>, <code>--show</code>, <code>--toggle</code>, <code>--status</code> e <code>--quit</code> (comunicação via socket Unix em <code>$XDG_RUNTIME_DIR/</code>).</p>
+          </div>
+        </details>
+      </section>
+
       <section id="baixar">
-        <div class="sec-head"><h2>Baixar<span class="dot">.</span></h2><a href="https://github.com/TyagoAlves/wintools/releases/tag/v1.0.0">Release v1.0.0 →</a></div>
+        <div class="sec-head"><h2>Baixar<span class="dot">.</span></h2><a href="https://github.com/TyagoAlves/wintools/releases/tag/v2.0.0">Release v2.0.0 →</a></div>
         <p class="sec-sub">Escolha o pacote da sua distro. Depois, abra o WinTools e clique em <b>Instalar / Reparar</b>.</p>
 
-        <details class="clean-fold" id="download-options">
-          <summary>Clique aqui para ver as opções de download (.deb, .rpm, pacman, .apk e .zip)</summary>
+        <details class="clean-fold" id="download-options" open>
+          <summary>Opções de download da v2.0.0 (.deb, .rpm, pacman, .apk e .zip)</summary>
           <div class="fold-body">
-            <div class="callout" style="margin-top:0"><b>Nota sobre o OCR multi-monitor no X11:</b> a correção de seleção OCR em múltiplos monitores e cópia via <code>xclip</code> já está no branch <code>master</code> do repositório. Enquanto o próximo pacote não é publicado na aba Releases, você pode rodá-la com <code>git clone https://github.com/TyagoAlves/wintools.git</code> e <code>./abrir-wintools.sh</code>.</div>
-
             <div class="dl-row">
               <div class="fmt deb">.deb</div>
-              <div class="info"><b>Ubuntu, Debian, Zorin OS, Mint, Pop!_OS</b><span>wintools_1.0.0_all.deb</span>
-              <code>sudo apt install ./wintools_1.0.0_all.deb</code></div>
-              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools_1.0.0_all.deb">⬇ Baixar .deb</a>
+              <div class="info"><b>Ubuntu, Debian, Zorin OS, Mint, Pop!_OS</b><span>wintools_2.0.0_all.deb</span>
+              <code>sudo apt install ./wintools_2.0.0_all.deb</code></div>
+              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v2.0.0/wintools_2.0.0_all.deb">⬇ Baixar .deb</a>
             </div>
             <div class="dl-row">
               <div class="fmt rpm">.rpm</div>
-              <div class="info"><b>Fedora, Nobara, RHEL/Rocky</b><span>wintools-1.0.0-1.noarch.rpm</span>
-              <code>sudo dnf install ./wintools-1.0.0-1.noarch.rpm</code></div>
-              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-1.noarch.rpm">⬇ Baixar .rpm</a>
+              <div class="info"><b>Fedora, Nobara, RHEL/Rocky</b><span>wintools-2.0.0-1.noarch.rpm</span>
+              <code>sudo dnf install ./wintools-2.0.0-1.noarch.rpm</code></div>
+              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v2.0.0/wintools-2.0.0-1.noarch.rpm">⬇ Baixar .rpm</a>
             </div>
             <div class="dl-row">
               <div class="fmt pkg">pacman</div>
-              <div class="info"><b>Arch, CachyOS, Manjaro, EndeavourOS</b><span>wintools-1.0.0-1-any.pkg.tar.zst</span>
-              <code>sudo pacman -U ./wintools-1.0.0-1-any.pkg.tar.zst</code></div>
-              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-1-any.pkg.tar.zst">⬇ Baixar pacman</a>
+              <div class="info"><b>Arch, CachyOS, Manjaro, EndeavourOS</b><span>wintools-2.0.0-1-any.pkg.tar.zst</span>
+              <code>sudo pacman -U ./wintools-2.0.0-1-any.pkg.tar.zst</code></div>
+              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v2.0.0/wintools-2.0.0-1-any.pkg.tar.zst">⬇ Baixar pacman</a>
             </div>
             <div class="dl-row">
               <div class="fmt apk">.apk</div>
-              <div class="info"><b>Alpine Linux</b><span>wintools-1.0.0-r0.apk (não assinado)</span>
-              <code>apk add --allow-untrusted ./wintools-1.0.0-r0.apk</code></div>
-              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools-1.0.0-r0.apk">⬇ Baixar .apk</a>
+              <div class="info"><b>Alpine Linux</b><span>wintools-2.0.0-r0.apk (não assinado)</span>
+              <code>apk add --allow-untrusted ./wintools-2.0.0-r0.apk</code></div>
+              <a class="btn blue small" href="https://github.com/TyagoAlves/wintools/releases/download/v2.0.0/wintools-2.0.0-r0.apk">⬇ Baixar .apk</a>
             </div>
             <div class="dl-row">
               <div class="fmt zip">.zip</div>
               <div class="info"><b>Qualquer outra distro (código-fonte)</b><span>wintools.zip — descompacte e rode <code class="inline-cmd">./abrir-wintools.sh</code></span></div>
-              <a class="btn ghost small" href="https://github.com/TyagoAlves/wintools/releases/download/v1.0.0/wintools.zip">⬇ Baixar .zip</a>
+              <a class="btn ghost small" href="https://github.com/TyagoAlves/wintools/releases/download/v2.0.0/wintools.zip">⬇ Baixar .zip</a>
             </div>
-            <p class="note-muted">Prefere gerar os pacotes localmente? A pasta <code>packaging/</code> traz <code>PKGBUILD</code> (Arch), <code>APKBUILD</code> (Alpine), <code>wintools.spec</code> (Fedora) e o script <code>build-packages.py</code>.</p>
+            <p class="note-muted">Prefere gerar os pacotes localmente? A pasta <code>packaging/</code> traz <code>PKGBUILD</code> (Arch), <code>APKBUILD</code> (Alpine), <code>wintools.spec</code> (Fedora) e o script <code>build-packages.py</code> — todos atualizados para v2.0.0 e sem dependência de CopyQ.</p>
           </div>
         </details>
       </section>
@@ -621,7 +691,11 @@ wintools --install
         </details>
         <details>
           <summary><kbd>Win</kbd>+<kbd>V</kbd> não abre o histórico</summary>
-          <p>O servidor do CopyQ precisa estar ativo. O botão <b>Instalar / Reparar</b> inicia o servidor e configura a autoinicialização no login.</p>
+          <p>O daemon nativo <code>wintools-clipboard</code> precisa estar ativo. Rode <b>Instalar / Reparar</b> (ou <code>wintools --install</code>): ele grava os scripts, remove o autostart legado do CopyQ (se existir), inicia o daemon e configura a autoinicialização no login. Log em <code>~/.cache/wintools-clipboard.log</code>.</p>
+        </details>
+        <details>
+          <summary>O histórico <kbd>Win</kbd>+<kbd>V</kbd> é privado e ignora senhas?</summary>
+          <p>Sim. Tudo fica armazenado localmente em <code>~/.local/share/wintools/clipboard/</code>, sem nuvem nem telemetria. O daemon ignora automaticamente conteúdos marcados com <code>x-kde-passwordManagerHint</code> por gerenciadores de senha e pausa durante o ditado <kbd>Win</kbd>+<kbd>H</kbd>.</p>
         </details>
         <details>
           <summary>Um atalho não respondeu logo após instalar</summary>
@@ -645,7 +719,7 @@ wintools --install
           <li><span>Categoria</span><b>Aplicativos · Linux</b></li>
           <li><span>Linguagem</span><b>Python 3 · GTK3</b></li>
           <li><span>Distros</span><b>Ubuntu, Zorin, Debian, Fedora, Arch, Alpine</b></li>
-          <li><span>Versão</span><b>v1.0.0 (+ Whisper Win+H e barra Win+Shift+S no master)</b></li>
+          <li><span>Versão</span><b>v2.0.0</b></li>
           <li><span>Licença</span><b>MIT (Open Source)</b></li>
         </ul>
         <div class="chips">
@@ -653,7 +727,7 @@ wintools --install
           <span class="chip">GTK3</span>
           <span class="chip">Whisper Offline</span>
           <span class="chip">Tesseract OCR</span>
-          <span class="chip">CopyQ</span>
+          <span class="chip">Histórico Win+V</span>
           <span class="chip">X11 / Wayland</span>
         </div>
         <div class="side-links">

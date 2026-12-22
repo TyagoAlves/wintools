@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           wintools
-Version:        1.0.0
+Version:        2.0.0
 Release:        1%{?dist}
 Summary:        Ferramentas estilo Windows no Linux (Win+H, Win+Shift+S, Win+Shift+T, Win+V)
 License:        MIT
@@ -16,7 +16,7 @@ Requires:       gtk3
 Requires:       tesseract
 Requires:       tesseract-langpack-por
 Requires:       tesseract-langpack-eng
-Requires:       copyq
+Requires:       xdotool
 Requires:       wl-clipboard
 Requires:       xclip
 Requires:       sox
@@ -66,5 +66,10 @@ chmod 0644 %{buildroot}%{_datadir}/applications/wintools.desktop
 %license LICENSE
 
 %changelog
+* Tue Dec 22 2026 TyagoAlves <wintools@users.noreply.github.com> - 2.0.0-1
+- Ditado Win+H migrado para faster-whisper offline com janela flutuante estilo Windows 11
+- Barra de captura Win+Shift+S estilo Windows 11 e extrator OCR interativo Win+Shift+T
+- Historico Win+V nativo em GTK3 + Cairo (substitui CopyQ)
+
 * Sun Dec 20 2026 TyagoAlves <wintools@users.noreply.github.com> - 1.0.0-1
 - Initial release

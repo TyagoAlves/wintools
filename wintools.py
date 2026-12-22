@@ -48,6 +48,19 @@ WHISPER_DEFAULT_MODEL = "small"
 CONFIG_DIR = HOME / ".config" / "wintools"
 DICT_CONFIG = CONFIG_DIR / "dictation.json"
 CLIP_DIR = DATA / "clipboard"
+ICON_FILE = HOME / ".local" / "share" / "icons" / "hicolor" / "256x256" / "apps" / "wintools.png"
+
+
+def find_icon_path() -> Path | None:
+    """Localiza o icone oficial PNG do WinTools."""
+    for candidate in (
+        Path(__file__).resolve().parent / "wintools.png",
+        ICON_FILE,
+        Path("/usr/share/icons/hicolor/256x256/apps/wintools.png"),
+    ):
+        if candidate.is_file():
+            return candidate
+    return None
 
 KB_DICT = "dictation-toggle"
 KB_SNIP = "wintools-snip"
@@ -5376,7 +5389,7 @@ CLIPBOARD_DESKTOP = """[Desktop Entry]
 Type=Application
 Name=WinTools - Histórico (Win+V)
 Exec=@BIN@/wintools-clipboard --daemon
-Icon=edit-paste
+Icon=@ICON@
 Terminal=false
 X-GNOME-Autostart-enabled=true
 """
@@ -5408,7 +5421,8 @@ def render_script(template: str) -> str:
             .replace("@WHISPER_DIR@", str(WHISPER_DIR))
             .replace("@WINTOOLS_PY@", str(Path(__file__).resolve()))
             .replace("@SIMTOOL@", sim_tool())
-            .replace("@INPUTMETHOD@", input_method()))
+            .replace("@INPUTMETHOD@", input_method())
+            .replace("@ICON@", str(find_icon_path() or "wintools")))
 
 
 # ---------------------------------------------------------------------------
@@ -5655,6 +5669,19 @@ def install_launcher(r: Runner) -> None:
     """Cria entrada no menu de aplicativos apontando para este arquivo."""
     apps = HOME / ".local" / "share" / "applications"
     apps.mkdir(parents=True, exist_ok=True)
+    icon_src = find_icon_path()
+    icon_val = "preferences-system"
+    if icon_src is not None:
+        ICON_FILE.parent.mkdir(parents=True, exist_ok=True)
+        if icon_src.resolve() != ICON_FILE.resolve():
+            try:
+                shutil.copy2(icon_src, ICON_FILE)
+            except OSError:
+                pass
+        icon_val = str(ICON_FILE if ICON_FILE.is_file() else icon_src)
+        if shutil.which("gtk-update-icon-cache"):
+            r.run(["gtk-update-icon-cache", "-f", "-t", str(HOME / ".local" / "share" / "icons" / "hicolor")],
+                  check=False, quiet=True)
     script = Path(__file__).resolve()
     desktop = apps / "wintools.desktop"
     desktop.write_text(
@@ -5663,7 +5690,7 @@ def install_launcher(r: Runner) -> None:
         "Name=WinTools\n"
         "Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+T, Win+Shift+S, Win+V)\n"
         f"Exec=python3 {shlex.quote(str(script))}\n"
-        "Icon=preferences-system\n"
+        f"Icon={icon_val}\n"
         "Terminal=false\n"
         "Categories=System;Settings;\n",
         encoding="utf-8")
@@ -5988,6 +6015,14 @@ def build_gui(tab: int = 1) -> int:
             self.set_default_size(w, h)
             self.set_position(Gtk.WindowPosition.CENTER)
             self.set_border_width(14)
+            GLib.set_prgname("wintools")
+            icon_path = find_icon_path()
+            if icon_path is not None:
+                try:
+                    Gtk.Window.set_default_icon_from_file(str(icon_path))
+                    self.set_icon_from_file(str(icon_path))
+                except Exception:
+                    pass
             self.stop_flag = False
             self.busy = False
             self.worker: threading.Thread | None = None

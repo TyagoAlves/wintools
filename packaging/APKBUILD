@@ -16,8 +16,10 @@ package() {
 	mkdir -p "$pkgdir"/usr/lib/wintools \
 		"$pkgdir"/usr/bin \
 		"$pkgdir"/usr/share/applications \
+		"$pkgdir"/usr/share/icons/hicolor/256x256/apps \
 		"$pkgdir"/usr/share/doc/wintools/screenshots
-	install -m 644 wintools.py "$pkgdir"/usr/lib/wintools/
+	install -m 644 wintools.py wintools.png "$pkgdir"/usr/lib/wintools/
+	install -m 644 wintools.png "$pkgdir"/usr/share/icons/hicolor/256x256/apps/wintools.png
 	install -m 644 README.md LICENSE "$pkgdir"/usr/share/doc/wintools/
 	install -m 644 screenshots/*.png "$pkgdir"/usr/share/doc/wintools/screenshots/
 	printf '#!/bin/sh\nexec python3 /usr/lib/wintools/wintools.py "$@"\n' \
@@ -29,7 +31,7 @@ Type=Application
 Name=WinTools
 Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+S, Win+Shift+T, Win+V)
 Exec=wintools
-Icon=preferences-system
+Icon=wintools
 Terminal=false
 Categories=System;Settings;
 EOF

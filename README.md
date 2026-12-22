@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🪟 WinTools
+<img src="wintools.png" width="96" alt="Ícone do WinTools">
+
+# WinTools
 
 ### As ferramentas do Windows 11 que você já usa, no seu Linux — com um clique.
 

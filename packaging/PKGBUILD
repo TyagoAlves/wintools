@@ -15,6 +15,8 @@ sha256sums=('SKIP')
 package() {
   cd "$srcdir/$pkgname"
   install -Dm644 wintools.py "$pkgdir/usr/lib/wintools/wintools.py"
+  install -Dm644 wintools.png "$pkgdir/usr/lib/wintools/wintools.png"
+  install -Dm644 wintools.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/wintools.png"
   install -Dm644 README.md "$pkgdir/usr/share/doc/wintools/README.md"
   install -Dm644 LICENSE "$pkgdir/usr/share/doc/wintools/LICENSE"
   install -Dm644 screenshots/*.png -t "$pkgdir/usr/share/doc/wintools/screenshots/"
@@ -27,7 +29,7 @@ Type=Application
 Name=WinTools
 Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+S, Win+Shift+T, Win+V)
 Exec=wintools
-Icon=preferences-system
+Icon=wintools
 Terminal=false
 Categories=System;Settings;
 EOF

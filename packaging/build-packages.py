@@ -34,7 +34,7 @@ Type=Application
 Name=WinTools
 Comment=Instalar ferramentas estilo Windows (Win+H, Win+Shift+S, Win+Shift+T, Win+V)
 Exec=wintools
-Icon=preferences-system
+Icon=wintools
 Terminal=false
 Categories=System;Settings;
 """
@@ -46,7 +46,8 @@ def stage_files(base: Path) -> list[Path]:
     bind = base / "usr/bin"
     apps = base / "usr/share/applications"
     doc = base / "usr/share/doc/wintools"
-    for d in (lib, bind, apps, doc, doc / "screenshots"):
+    icons = base / "usr/share/icons/hicolor/256x256/apps"
+    for d in (lib, bind, apps, doc, doc / "screenshots", icons):
         d.mkdir(parents=True, exist_ok=True)
     files: list[Path] = []
 
@@ -56,6 +57,10 @@ def stage_files(base: Path) -> list[Path]:
         files.append(dst)
 
     put(lib / "wintools.py", (ROOT / "wintools.py").read_bytes(), 0o644)
+    if (ROOT / "wintools.png").is_file():
+        icon_bytes = (ROOT / "wintools.png").read_bytes()
+        put(lib / "wintools.png", icon_bytes, 0o644)
+        put(icons / "wintools.png", icon_bytes, 0o644)
     put(bind / "wintools", SHIM.encode(), 0o755)
     put(apps / "wintools.desktop", DESKTOP.encode(), 0o644)
     put(doc / "README.md", (ROOT / "README.md").read_bytes(), 0o644)
@@ -119,7 +124,7 @@ def build_rpm() -> Path:
     src = top / "_src" / f"wintools-{VERSION}"
     shutil.rmtree(top / "_src", ignore_errors=True)
     src.mkdir(parents=True)
-    for name in ("wintools.py", "README.md", "LICENSE", "abrir-wintools.sh"):
+    for name in ("wintools.py", "wintools.png", "README.md", "LICENSE", "abrir-wintools.sh"):
         shutil.copy2(ROOT / name, src / name)
     shots = src / "screenshots"
     shots.mkdir()
